@@ -9,10 +9,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'KD_VERSION', '1.0.0' );
+define( 'KD_VERSION', '1.1.0' );
 
 require get_template_directory() . '/inc/cleanup.php';
 require get_template_directory() . '/inc/ads.php';
+require get_template_directory() . '/inc/privacy.php';
 require get_template_directory() . '/inc/customizer.php';
 require get_template_directory() . '/inc/template-tags.php';
 
@@ -100,13 +101,17 @@ function kd_inline_css() {
 	if ( $accent ) {
 		$css .= ':root{--accent:' . $accent . '}';
 	}
+	$pop = sanitize_hex_color( get_theme_mod( 'kd_color_pop' ) );
+	if ( $pop ) {
+		$css .= ':root{--pop:' . $pop . '}';
+	}
 
 	echo '<style id="kd-css">' . $css . "</style>\n"; // phpcs:ignore WordPress.Security.EscapeOutput
 }
 add_action( 'wp_head', 'kd_inline_css', 5 );
 
 /**
- * Skrip: tema ini tidak memuat JavaScript sendiri sama sekali.
+ * Skrip: tema tidak memuat berkas JavaScript sendiri; animasi murni CSS.
  */
 function kd_scripts() {
 	if ( is_singular() && comments_open() && get_option( 'thread_comments' ) && get_comments_number() ) {
@@ -120,7 +125,7 @@ add_action( 'wp_enqueue_scripts', 'kd_scripts' );
  */
 function kd_theme_color() {
 	$brand = sanitize_hex_color( get_theme_mod( 'kd_color_brand' ) );
-	echo '<meta name="theme-color" content="' . esc_attr( $brand ? $brand : '#2b4592' ) . '">' . "\n";
+	echo '<meta name="theme-color" content="' . esc_attr( $brand ? $brand : '#2b3fb5' ) . '">' . "\n";
 }
 add_action( 'wp_head', 'kd_theme_color', 1 );
 

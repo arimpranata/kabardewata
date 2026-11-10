@@ -355,3 +355,88 @@ function kd_sidebar( $exclude = array() ) {
 	}
 	echo '</aside>';
 }
+
+/**
+ * Kategori "Viral": pilihan di Customizer, atau kategori berslug "viral".
+ *
+ * @return WP_Term|null
+ */
+function kd_viral_cat() {
+	static $cat = false;
+	if ( false === $cat ) {
+		$id  = absint( get_theme_mod( 'kd_viral_cat', 0 ) );
+		$cat = $id ? get_category( $id ) : get_category_by_slug( 'viral' );
+		$cat = ( $cat && ! is_wp_error( $cat ) ) ? $cat : null;
+	}
+	return $cat;
+}
+
+/**
+ * Artikel viral terbaru (dipakai teks berjalan dan section beranda).
+ *
+ * @return WP_Post[]
+ */
+function kd_viral_posts() {
+	static $posts = null;
+	if ( null === $posts ) {
+		$cat   = kd_viral_cat();
+		$posts = $cat ? get_posts(
+			array(
+				'cat'                 => $cat->term_id,
+				'posts_per_page'      => 8,
+				'ignore_sticky_posts' => true,
+				'no_found_rows'       => true,
+			)
+		) : array();
+	}
+	return $posts;
+}
+
+/**
+ * Teks berjalan berisi judul berita viral. Isinya digandakan agar putaran
+ * animasinya mulus; salinan kedua disembunyikan dari pembaca layar.
+ */
+function kd_ticker() {
+	$posts = kd_viral_posts();
+	if ( count( $posts ) < 2 ) {
+		return;
+	}
+	$links = '';
+	foreach ( $posts as $p ) {
+		$links .= sprintf( '<a href="%s">%s</a>', esc_url( get_permalink( $p ) ), esc_html( get_the_title( $p ) ) );
+	}
+	printf(
+		'<div class="tick"><a class="tick-tag" href="%s"><span class="dot"></span>%s</a><div class="tick-run"><div style="display:flex">%s</div><div style="display:flex" aria-hidden="true">%s</div></div></div>',
+		esc_url( get_category_link( kd_viral_cat() ) ),
+		esc_html__( 'Viral', 'kabardewata' ),
+		$links, // phpcs:ignore WordPress.Security.EscapeOutput
+		str_replace( '<a ', '<a tabindex="-1" ', $links ) // phpcs:ignore WordPress.Security.EscapeOutput
+	);
+}
+
+/**
+ * Section "Lagi Viral" di beranda: deretan kartu potret yang bisa digeser.
+ */
+function kd_viral_section() {
+	global $post;
+	$posts = kd_viral_posts();
+	if ( ! $posts ) {
+		return;
+	}
+	$url = esc_url( get_category_link( kd_viral_cat() ) );
+	echo '<section class="viral" aria-labelledby="viral-h"><div class="viral-head"><h2 id="viral-h"><span class="flame" aria-hidden="true">🔥</span> <span>Lagi <b>Viral</b></span></h2><a class="btn btn-sm" href="' . $url . '">' . esc_html__( 'Semua', 'kabardewata' ) . ' <i>→</i></a></div><div class="viral-row">'; // phpcs:ignore WordPress.Security.EscapeOutput
+	$n = 0;
+	foreach ( $posts as $post ) { // phpcs:ignore WordPress.WP.GlobalVariablesOverride
+		setup_postdata( $post );
+		printf(
+			'<article class="vcard"><a href="%s"><span class="img">%s</span><span class="vnum" aria-hidden="true">%d</span><span class="vtxt"><h3>%s</h3><span class="meta">%s</span></span></a></article>',
+			esc_url( get_permalink() ),
+			kd_thumb( 'medium_large', '(max-width:600px) 64vw, 250px' ), // phpcs:ignore WordPress.Security.EscapeOutput
+			++$n, // phpcs:ignore WordPress.Security.EscapeOutput
+			get_the_title(), // phpcs:ignore WordPress.Security.EscapeOutput
+			kd_time() // phpcs:ignore WordPress.Security.EscapeOutput
+		);
+	}
+	wp_reset_postdata();
+	echo '</div></section>';
+}

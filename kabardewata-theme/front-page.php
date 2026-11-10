@@ -41,6 +41,7 @@ if ( 1 === $kd_paged && $kd_main->have_posts() ) :
 	</section>
 	<?php
 	kd_ad( 'home_1' );
+	kd_viral_section();
 endif;
 ?>
 
@@ -62,7 +63,7 @@ endif;
 				while ( $kd_main->have_posts() ) {
 					$kd_main->the_post();
 					$kd_shown[] = get_the_ID();
-					kd_card( 'list' );
+					kd_card( 'list', 1 !== $kd_paged && $kd_n < 2 );
 					if ( 5 === ++$kd_n ) {
 						kd_ad( 'feed' );
 					}
@@ -105,7 +106,7 @@ if ( 1 === $kd_paged ) :
 		}
 		?>
 		<section class="block">
-			<h2 class="sec-title"><a href="<?php echo esc_url( get_category_link( $kd_cat ) ); ?>"><?php echo esc_html( $kd_cat->name ); ?></a><a class="more" href="<?php echo esc_url( get_category_link( $kd_cat ) ); ?>"><?php esc_html_e( 'Lihat semua', 'kabardewata' ); ?> ›</a></h2>
+			<h2 class="sec-title"><a href="<?php echo esc_url( get_category_link( $kd_cat ) ); ?>"><?php echo esc_html( $kd_cat->name ); ?></a><a class="btn btn-ghost btn-sm" href="<?php echo esc_url( get_category_link( $kd_cat ) ); ?>"><?php esc_html_e( 'Semua', 'kabardewata' ); ?> <i>→</i></a></h2>
 			<div class="grid">
 				<?php
 				while ( $kd_q->have_posts() ) {

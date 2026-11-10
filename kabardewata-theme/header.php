@@ -12,8 +12,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <?php wp_head(); ?>
 </head>
-<body <?php body_class(); ?>>
+<body id="top" <?php body_class(); ?>>
 <?php wp_body_open(); ?>
+<?php if ( is_singular( 'post' ) ) : ?><div class="progress" aria-hidden="true"></div><?php endif; ?>
 <a class="skip" href="#main"><?php esc_html_e( 'Langsung ke konten', 'kabardewata' ); ?></a>
 <header class="hdr">
 	<div class="wrap hdr-in">
@@ -59,7 +60,14 @@
 	<div class="wrap">
 		<a class="strip-home<?php echo is_front_page() ? ' on' : ''; ?>" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php esc_attr_e( 'Beranda', 'kabardewata' ); ?>"><?php echo kd_icon( 'home' ); // phpcs:ignore ?></a>
 		<?php
+		$kd_viral = kd_viral_cat();
+		if ( $kd_viral && kd_viral_posts() ) {
+			printf( '<a class="strip-viral%s" href="%s">🔥 %s</a>', is_category( $kd_viral->term_id ) ? ' on' : '', esc_url( get_category_link( $kd_viral ) ), esc_html( $kd_viral->name ) );
+		}
 		foreach ( kd_top_cats( 10 ) as $kd_cat ) {
+			if ( $kd_viral && $kd_cat->term_id === $kd_viral->term_id ) {
+				continue;
+			}
 			printf(
 				'<a href="%s"%s>%s</a>',
 				esc_url( get_category_link( $kd_cat ) ),
@@ -70,5 +78,10 @@
 		?>
 	</div>
 </nav>
-<?php kd_ad( 'header' ); ?>
+<?php
+if ( ! kd_is_builder_view() ) {
+	kd_ticker();
+}
+kd_ad( 'header' );
+?>
 <main id="main" class="wrap">

@@ -8,7 +8,8 @@
 get_header();
 ?>
 <section class="nf">
-	<h1><?php esc_html_e( 'Halaman tidak ditemukan', 'kabardewata' ); ?></h1>
+	<h1>404</h1>
+	<h2><?php esc_html_e( 'Waduh, halamannya nggak ketemu', 'kabardewata' ); ?></h2>
 	<p><?php esc_html_e( 'Tautan mungkin sudah berubah atau berita telah dipindahkan. Coba cari di bawah ini.', 'kabardewata' ); ?></p>
 	<?php get_search_form(); ?>
 </section>

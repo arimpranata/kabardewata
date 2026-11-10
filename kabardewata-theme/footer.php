@@ -8,7 +8,8 @@
 ?>
 </main>
 <footer class="ftr">
-	<div class="wrap">
+	<div class="wrap" style="position:relative">
+		<a class="totop" href="#top" aria-label="<?php esc_attr_e( 'Kembali ke atas', 'kabardewata' ); ?>">↑</a>
 		<div class="ftr-brand">
 			<img src="<?php echo esc_url( get_theme_file_uri( 'assets/logo.png' ) ); ?>" width="150" height="44" alt="<?php bloginfo( 'name' ); ?>" loading="lazy">
 			<p><?php bloginfo( 'description' ); ?></p>
@@ -31,6 +32,12 @@
 			)
 		);
 		?>
+		<div class="ftr-links">
+			<a href="<?php echo esc_url( kd_pdp_policy_url() ); ?>"><?php esc_html_e( 'Kebijakan Privasi', 'kabardewata' ); ?></a>
+			<?php if ( kd_cookie_banner_on() ) : ?>
+				<a href="#" data-cookie-open><?php esc_html_e( 'Pengaturan cookie', 'kabardewata' ); ?></a>
+			<?php endif; ?>
+		</div>
 		<p class="copy">© <?php echo esc_html( gmdate( 'Y' ) ); ?> <?php bloginfo( 'name' ); ?>. <?php esc_html_e( 'Hak cipta dilindungi.', 'kabardewata' ); ?></p>
 	</div>
 </footer>

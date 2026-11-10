@@ -54,8 +54,9 @@ function kd_customize( $c ) {
 	);
 
 	foreach ( array(
-		'kd_color_brand'  => array( __( 'Warna utama (header)', 'kabardewata' ), '#2b4592' ),
-		'kd_color_accent' => array( __( 'Warna aksen (label, garis)', 'kabardewata' ), '#e21b2d' ),
+		'kd_color_brand'  => array( __( 'Warna utama (header)', 'kabardewata' ), '#2b3fb5' ),
+		'kd_color_accent' => array( __( 'Warna aksen (viral, penanda)', 'kabardewata' ), '#ff2d55' ),
+		'kd_color_pop'    => array( __( 'Warna tombol & sorotan', 'kabardewata' ), '#d7ff3e' ),
 	) as $id => $o ) {
 		$c->add_setting(
 			$id,
@@ -90,6 +91,23 @@ function kd_customize( $c ) {
 			'description' => __( 'ID kategori dipisah koma, sesuai urutan tampil. Kosongkan untuk otomatis (4 kategori dengan artikel terbanyak).', 'kabardewata' ),
 			'section'     => 'kd_look',
 			'type'        => 'text',
+		)
+	);
+
+	$c->add_setting(
+		'kd_viral_cat',
+		array(
+			'default'           => 0,
+			'sanitize_callback' => 'absint',
+		)
+	);
+	$c->add_control(
+		'kd_viral_cat',
+		array(
+			'label'       => __( 'Kategori section Viral', 'kabardewata' ),
+			'description' => __( 'ID kategori untuk section "Lagi Viral" dan teks berjalan. Kosongkan (0) untuk memakai kategori dengan slug "viral". Section hanya tampil bila kategorinya berisi artikel.', 'kabardewata' ),
+			'section'     => 'kd_look',
+			'type'        => 'number',
 		)
 	);
 
@@ -154,6 +172,23 @@ function kd_customize( $c ) {
 		)
 	);
 
+	$c->add_setting(
+		'kd_ads_strict',
+		array(
+			'default'           => false,
+			'sanitize_callback' => 'kd_sanitize_bool',
+		)
+	);
+	$c->add_control(
+		'kd_ads_strict',
+		array(
+			'label'       => __( 'Mode ketat: tahan skrip AdSense tema sampai pengunjung setuju', 'kabardewata' ),
+			'description' => __( 'Hanya berlaku untuk skrip yang dimuat tema. Bila mati, skrip tetap dimuat dengan Consent Mode (tanpa cookie iklan sebelum ada persetujuan).', 'kabardewata' ),
+			'section'     => 'kd_ads',
+			'type'        => 'checkbox',
+		)
+	);
+
 	foreach ( kd_ad_positions() as $pos => $label ) {
 		$c->add_setting(
 			'kd_ad_' . $pos,
@@ -171,5 +206,52 @@ function kd_customize( $c ) {
 			)
 		);
 	}
+
+	// --- Data pribadi -----------------------------------------------------
+	$c->add_section(
+		'kd_pdp',
+		array(
+			'title'       => __( 'Kabardewata: Data Pribadi (UU PDP)', 'kabardewata' ),
+			'description' => __( 'Dipakai pada pemberitahuan di form komentar dan banner cookie. Halaman Kebijakan Privasi diatur di Pengaturan → Privasi.', 'kabardewata' ),
+			'priority'    => 32,
+		)
+	);
+	foreach ( array(
+		'kd_pdp_controller' => array( __( 'Nama pengendali data (badan/perusahaan pengelola)', 'kabardewata' ), 'sanitize_text_field', 'text' ),
+		'kd_pdp_contact'    => array( __( 'Email permintaan hak subjek data', 'kabardewata' ), 'sanitize_email', 'email' ),
+		'kd_pdp_retention'  => array( __( 'Jangka waktu penyimpanan data komentar', 'kabardewata' ), 'sanitize_text_field', 'text' ),
+	) as $id => $o ) {
+		$c->add_setting(
+			$id,
+			array(
+				'default'           => '',
+				'sanitize_callback' => $o[1],
+			)
+		);
+		$c->add_control(
+			$id,
+			array(
+				'label'   => $o[0],
+				'section' => 'kd_pdp',
+				'type'    => $o[2],
+			)
+		);
+	}
+	$c->add_setting(
+		'kd_cookie_banner',
+		array(
+			'default'           => true,
+			'sanitize_callback' => 'kd_sanitize_bool',
+		)
+	);
+	$c->add_control(
+		'kd_cookie_banner',
+		array(
+			'label'       => __( 'Tampilkan banner pilihan cookie', 'kabardewata' ),
+			'description' => __( 'Matikan hanya bila sudah memakai platform persetujuan (CMP) lain.', 'kabardewata' ),
+			'section'     => 'kd_pdp',
+			'type'        => 'checkbox',
+		)
+	);
 }
 add_action( 'customize_register', 'kd_customize' );

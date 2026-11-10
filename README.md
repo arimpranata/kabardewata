@@ -8,15 +8,19 @@ Tema ada di folder [`kabardewata-theme/`](kabardewata-theme/).
 
 | | Lama | Tema ini |
 |---|---|---|
-| Berkas CSS di beranda | 40+ | 0 (satu blok CSS inline ±11 KB) |
-| JavaScript tema / jQuery | Elementor, Swiper, jQuery, Font Awesome | tidak ada |
+| Berkas CSS di beranda | 40+ | 0 (satu blok CSS inline ±21 KB) |
+| JavaScript tema / jQuery | Elementor, Swiper, jQuery, Font Awesome | tanpa berkas JS; hanya ±1,5 KB skrip inline untuk pilihan cookie |
 | Font | Google Fonts (Karla, Rubik) + Font Awesome | font sistem + ikon SVG inline |
-| HTML beranda | ±364 KB | ±50 KB |
+| HTML beranda | ±364 KB | ±70 KB |
 | Request beranda (mobile) | ±130 | ±17 (hampir semuanya gambar) |
 
 Angka "tema ini" diukur di WordPress lokal dengan 40 artikel salinan dari situs, belum termasuk skrip Site Kit/AdSense.
 
 ## Fitur
+
+- **Gaya enerjik**: header gradien, kanal berbentuk chip, tombol pil dengan bayangan tegas yang "tertekan" saat diklik, sorotan warna pada judul saat disentuh.
+- **Animasi murni CSS** (tanpa pustaka, hanya `transform`/`opacity` agar tetap ringan): kartu muncul saat digulir, foto utama bergerak pelan, teks berjalan, penanda judul berdenyut, bilah progres baca di artikel, garis pelangi di footer. Semua dimatikan otomatis bagi pengunjung yang memilih *kurangi gerakan*; efek muncul-saat-digulir hanya aktif di browser yang mendukungnya.
+- **Section "🔥 Lagi Viral"**: deretan kartu potret bernomor yang bisa digeser, teks berjalan judul viral di bawah menu, dan chip "Viral" di strip kanal. Isinya diambil dari kategori berslug `viral` (atau pilih kategori lain di Sesuaikan). Section hanya tampil bila kategorinya berisi artikel — saat ini kategori **Viral di situs masih kosong**.
 
 - **Beranda berita**: berita utama + 4 berita pendamping, daftar "Berita Terbaru" berhalaman, blok per kanal (otomatis 4 kategori teratas atau pilih sendiri).
 - **Header menempel** dengan logo, pencarian, dan menu — dibuat dengan `<details>`, tanpa JavaScript.
@@ -36,6 +40,17 @@ Atur di **Tampilan → Sesuaikan → Kabardewata: Iklan / AdSense**.
 - Iklan **tidak** tampil di halaman 404, hasil pencarian kosong, pratinjau, dan halaman statis (Tentang, Kontak, Kebijakan Privasi).
 - Label slot memakai "Advertisement", salah satu label yang diizinkan AdSense.
 - Bila Site Kit sudah memasang skrip AdSense, biarkan opsi "Muat skrip AdSense dari tema" mati agar tidak ganda.
+
+## Data pribadi (UU 27/2022 tentang PDP)
+
+Atur di **Tampilan → Sesuaikan → Kabardewata: Data Pribadi (UU PDP)**.
+
+- **Form komentar**: kolom situs web dihapus (minimisasi data); ada pemberitahuan berisi dasar pemrosesan, tujuan, jenis data, retensi, jangka waktu, penerima, dan hak subjek; kotak persetujuan tidak tercentang dan diperiksa juga di server; bukti persetujuan (waktu, versi teks, tujuan) disimpan sebagai meta komentar `kd_pdp_consent`.
+- **Cookie iklan/statistik**: Google Consent Mode v2 dengan nilai awal *ditolak*, banner pilihan per tujuan (statistik, iklan personal), dan tautan "Pengaturan cookie" di footer untuk mengubah pilihan. Pilihan disimpan di peramban pengunjung.
+- **Mode ketat** (opsional, di bagian Iklan): skrip AdSense yang dimuat tema ditahan sampai pengunjung menyetujui iklan.
+- Tanpa Gravatar, tanpa Google Fonts, dan tombol bagikan hanya berupa tautan biasa — tidak ada data yang terkirim ke pihak ketiga sebelum pengunjung mengekliknya.
+
+Naikkan `KD_PDP_VERSION` di `inc/privacy.php` setiap kali teks pemberitahuan diubah. Ini alat bantu, bukan nasihat hukum.
 
 ### Yang masih perlu disiapkan di luar tema
 

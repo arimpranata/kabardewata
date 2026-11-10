@@ -110,9 +110,20 @@ function kd_adsense_script() {
 	if ( ! $client || ! get_theme_mod( 'kd_adsense_load', ! defined( 'GOOGLESITEKIT_VERSION' ) ) || ! kd_ads_allowed() ) {
 		return;
 	}
+	$src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' . rawurlencode( $client );
+
+	if ( get_theme_mod( 'kd_ads_strict', false ) && kd_cookie_banner_on() ) {
+		// Mode ketat: skrip baru dipasang setelah pengunjung menyetujui iklan.
+		printf(
+			'<script>window.kdLoadAds=function(){if(window.kdAds)return;window.kdAds=1;var s=document.createElement("script");s.async=true;s.crossOrigin="anonymous";s.src=%s;document.head.appendChild(s)};if(window.kdConsent&&kdConsent.ads)kdLoadAds();</script>' . "\n",
+			wp_json_encode( $src )
+		);
+		return;
+	}
+
 	printf(
-		'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=%s" crossorigin="anonymous"></script>' . "\n", // phpcs:ignore WordPress.WP.EnqueuedResources
-		esc_attr( $client )
+		'<script async src="%s" crossorigin="anonymous"></script>' . "\n", // phpcs:ignore WordPress.WP.EnqueuedResources
+		esc_url( $src )
 	);
 }
 add_action( 'wp_head', 'kd_adsense_script', 20 );
