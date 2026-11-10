@@ -1,0 +1,357 @@
+<?php
+/**
+ * Fungsi bantu templat.
+ *
+ * @package Kabardewata
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Ikon SVG inline (tanpa font ikon).
+ *
+ * @param string $name Nama ikon.
+ */
+function kd_icon( $name ) {
+	$paths = array(
+		'menu'     => '<path d="M3 6h18M3 12h18M3 18h18"/>',
+		'search'   => '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+		'home'     => '<path d="M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+		'clock'    => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+		'whatsapp' => '<path fill="currentColor" stroke="none" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.300 1.200-1.800 1.200-.5.100-1.100.100-1.700-.100-1.600-.5-3.600-1.600-5.300-4.300-.7-1.100-1.300-2.300-.5-3.500.4-.6.7-.6 1-.6h.6c.2 0 .4 0 .600.500l.800 2c.100.200.100.400 0 .600l-.600.800c-.2.200-.3.400-.100.700.9 1.500 2 2.400 3.500 3 .3.100.5.100.700-.100l.800-1c.2-.300.400-.200.700-.100l1.900.9c.3.100.5.200.500.400 0 .200 0 .700-.200 1.200z"/>',
+		'facebook' => '<path fill="currentColor" stroke="none" d="M13.500 22v-8h2.700l.400-3.200h-3.100V8.800c0-.9.3-1.600 1.600-1.600h1.700V4.300c-.3 0-1.300-.1-2.400-.1-2.400 0-4 1.500-4 4.100v2.400H7.700V14h2.700v8z"/>',
+		'x'        => '<path fill="currentColor" stroke="none" d="M17.800 3h3.100l-6.800 7.700L22 21h-6.200l-4.900-6.400L5.300 21H2.200l7.200-8.300L1.800 3h6.400l4.400 5.800zm-1.100 16.200h1.700L7.300 4.700H5.500z"/>',
+		'telegram' => '<path fill="currentColor" stroke="none" d="M21.900 4.300 18.700 19.400c-.2 1-.9 1.300-1.700.8l-4.800-3.500-2.300 2.200c-.3.300-.5.500-1 .5l.3-4.900 8.900-8c.4-.3-.1-.5-.6-.2l-11 6.900-4.700-1.500c-1-.3-1-1 .2-1.500L20.600 3c.9-.3 1.600.2 1.300 1.300z"/>',
+	);
+	if ( ! isset( $paths[ $name ] ) ) {
+		return '';
+	}
+	return '<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $paths[ $name ] . '</svg>';
+}
+
+/**
+ * Tanggal berbahasa Indonesia, apa pun bahasa situsnya.
+ *
+ * @param int|WP_Post|null $post  Artikel.
+ * @param bool             $long  Bentuk panjang dengan hari dan jam.
+ */
+function kd_date( $post = null, $long = false ) {
+	$ts = get_post_timestamp( $post );
+	if ( ! $ts ) {
+		return '';
+	}
+	$tz     = wp_timezone();
+	$months = array( 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember' );
+	$days   = array( 'Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu' );
+	$d      = ( new DateTimeImmutable( '@' . $ts ) )->setTimezone( $tz );
+	$month  = $months[ (int) $d->format( 'n' ) - 1 ];
+
+	if ( $long ) {
+		return sprintf( '%s, %s %s %s %s', $days[ (int) $d->format( 'w' ) ], $d->format( 'j' ), $month, $d->format( 'Y' ), $d->format( 'H:i' ) );
+	}
+	return sprintf( '%s %s %s', $d->format( 'j' ), substr( $month, 0, 3 ), $d->format( 'Y' ) );
+}
+
+/**
+ * Tag <time> yang dapat dibaca mesin.
+ *
+ * @param int|WP_Post|null $post Artikel.
+ * @param bool             $long Bentuk panjang.
+ */
+function kd_time( $post = null, $long = false ) {
+	return sprintf( '<time datetime="%s">%s</time>', esc_attr( get_the_date( 'c', $post ) ), esc_html( kd_date( $post, $long ) ) );
+}
+
+/**
+ * Kategori utama artikel (menghormati pilihan "primary" Rank Math).
+ *
+ * @param int|null $post_id ID artikel.
+ * @return WP_Term|null
+ */
+function kd_primary_cat( $post_id = null ) {
+	$post_id = $post_id ? $post_id : get_the_ID();
+	$primary = (int) get_post_meta( $post_id, 'rank_math_primary_category', true );
+	if ( $primary ) {
+		$term = get_term( $primary, 'category' );
+		if ( $term && ! is_wp_error( $term ) ) {
+			return $term;
+		}
+	}
+	$cats = get_the_category( $post_id );
+	return $cats ? $cats[0] : null;
+}
+
+/**
+ * Label kategori.
+ *
+ * @param bool $link Sebagai tautan.
+ */
+function kd_cat_label( $link = false ) {
+	$cat = kd_primary_cat();
+	if ( ! $cat ) {
+		return '';
+	}
+	if ( $link ) {
+		return '<a class="cat" href="' . esc_url( get_category_link( $cat ) ) . '">' . esc_html( $cat->name ) . '</a>';
+	}
+	return '<span class="cat">' . esc_html( $cat->name ) . '</span>';
+}
+
+/**
+ * Gambar utama dengan srcset; memakai ukuran bawaan WordPress sehingga
+ * tidak perlu membuat ulang thumbnail artikel lama.
+ *
+ * @param string $size  Ukuran WordPress.
+ * @param string $sizes Atribut sizes.
+ * @param bool   $eager Gambar terpenting di layar pertama (LCP).
+ */
+function kd_thumb( $size, $sizes, $eager = false ) {
+	if ( ! has_post_thumbnail() ) {
+		return '<span class="ph" aria-hidden="true"></span>';
+	}
+	$attr = array(
+		'sizes'    => $sizes,
+		'alt'      => '',
+		'decoding' => 'async',
+		'loading'  => $eager ? 'eager' : 'lazy',
+	);
+	if ( $eager ) {
+		$attr['fetchpriority'] = 'high';
+	}
+	return get_the_post_thumbnail( null, $size, $attr );
+}
+
+/**
+ * Kartu berita.
+ *
+ * @param string $type  lead | grid | list | text.
+ * @param bool   $eager Gambar dimuat segera.
+ */
+function kd_card( $type = 'list', $eager = false ) {
+	$url   = esc_url( get_permalink() );
+	$title = get_the_title();
+
+	switch ( $type ) {
+		case 'lead':
+			printf(
+				'<article class="lead"><a href="%s"><span class="img">%s</span><span class="lead-txt">%s<h2>%s</h2><span class="meta">%s</span></span></a></article>',
+				$url,
+				kd_thumb( 'large', '(max-width:760px) 100vw, 720px', $eager ),
+				kd_cat_label(),
+				$title,
+				kd_time()
+			); // phpcs:ignore WordPress.Security.EscapeOutput
+			break;
+
+		case 'grid':
+			printf(
+				'<article class="card"><a href="%s"><span class="img">%s</span>%s<h3>%s</h3><span class="meta">%s</span></a></article>',
+				$url,
+				kd_thumb( 'medium_large', '(max-width:600px) 50vw, 270px', $eager ),
+				kd_cat_label(),
+				$title,
+				kd_time()
+			); // phpcs:ignore WordPress.Security.EscapeOutput
+			break;
+
+		case 'text':
+			printf(
+				'<li><a href="%s">%s</a><span class="meta">%s</span></li>',
+				$url,
+				$title,
+				kd_time()
+			); // phpcs:ignore WordPress.Security.EscapeOutput
+			break;
+
+		default:
+			printf(
+				'<article class="item"><a href="%s"><span class="img">%s</span><span class="item-txt">%s<h3>%s</h3><span class="meta">%s</span></span></a></article>',
+				$url,
+				kd_thumb( 'medium', '(max-width:600px) 112px, 200px', $eager ),
+				kd_cat_label(),
+				$title,
+				kd_time()
+			); // phpcs:ignore WordPress.Security.EscapeOutput
+	}
+}
+
+/**
+ * Artikel terkait: terbaru dari kategori yang sama (tanpa ORDER BY RAND
+ * supaya ringan dan bisa di-cache).
+ *
+ * @param int $post_id ID artikel.
+ * @param int $count   Jumlah.
+ * @return int[]
+ */
+function kd_related_ids( $post_id, $count = 7 ) {
+	static $cache = array();
+	if ( isset( $cache[ $post_id ] ) ) {
+		return $cache[ $post_id ];
+	}
+	$cat  = kd_primary_cat( $post_id );
+	$args = array(
+		'post_type'              => 'post',
+		'posts_per_page'         => $count,
+		'post__not_in'           => array( $post_id ),
+		'ignore_sticky_posts'    => true,
+		'no_found_rows'          => true,
+		'fields'                 => 'ids',
+		'update_post_term_cache' => false,
+	);
+	if ( $cat ) {
+		$args['cat'] = $cat->term_id;
+	}
+	$cache[ $post_id ] = get_posts( $args );
+	return $cache[ $post_id ];
+}
+
+/**
+ * Breadcrumb: pakai Rank Math bila aktif, selain itu versi sederhana.
+ */
+function kd_breadcrumb() {
+	if ( function_exists( 'rank_math_the_breadcrumbs' ) && function_exists( 'rank_math' ) ) {
+		$on = \RankMath\Helper::get_settings( 'general.breadcrumbs' );
+		if ( $on ) {
+			echo '<div class="crumb">';
+			rank_math_the_breadcrumbs();
+			echo '</div>';
+			return;
+		}
+	}
+	echo '<nav class="crumb" aria-label="Breadcrumb"><a href="' . esc_url( home_url( '/' ) ) . '">' . esc_html__( 'Beranda', 'kabardewata' ) . '</a>';
+	if ( is_singular( 'post' ) ) {
+		$cat = kd_primary_cat();
+		if ( $cat ) {
+			echo ' › <a href="' . esc_url( get_category_link( $cat ) ) . '">' . esc_html( $cat->name ) . '</a>';
+		}
+	} elseif ( is_page() ) {
+		echo ' › ' . esc_html( get_the_title() );
+	}
+	echo '</nav>';
+}
+
+/**
+ * Kategori untuk menu cadangan dan blok beranda (terbanyak artikelnya).
+ *
+ * @param int $number Jumlah.
+ * @return WP_Term[]
+ */
+function kd_top_cats( $number = 10 ) {
+	$cats = get_categories(
+		array(
+			'orderby'    => 'count',
+			'order'      => 'DESC',
+			'number'     => $number,
+			'hide_empty' => true,
+			'parent'     => 0,
+		)
+	);
+	return is_array( $cats ) ? $cats : array();
+}
+
+/**
+ * Menu cadangan bila lokasi menu belum diisi: daftar kategori.
+ */
+function kd_menu_fallback() {
+	echo '<ul>';
+	foreach ( kd_top_cats( 12 ) as $cat ) {
+		printf( '<li><a href="%s">%s</a></li>', esc_url( get_category_link( $cat ) ), esc_html( $cat->name ) );
+	}
+	echo '</ul>';
+}
+
+/**
+ * Tombol bagikan: tautan biasa, tanpa SDK atau skrip pihak ketiga.
+ */
+function kd_share() {
+	$u = rawurlencode( get_permalink() );
+	$t = rawurlencode( html_entity_decode( get_the_title(), ENT_QUOTES, 'UTF-8' ) );
+	$l = array(
+		'whatsapp' => array( 'WhatsApp', "https://api.whatsapp.com/send?text={$t}%20{$u}" ),
+		'facebook' => array( 'Facebook', "https://www.facebook.com/sharer/sharer.php?u={$u}" ),
+		'x'        => array( 'X', "https://twitter.com/intent/tweet?text={$t}&url={$u}" ),
+		'telegram' => array( 'Telegram', "https://t.me/share/url?url={$u}&text={$t}" ),
+	);
+	echo '<div class="share"><span>' . esc_html__( 'Bagikan', 'kabardewata' ) . '</span>';
+	foreach ( $l as $k => $v ) {
+		printf(
+			'<a class="s-%s" href="%s" target="_blank" rel="noopener nofollow" aria-label="%s">%s</a>',
+			esc_attr( $k ),
+			esc_url( $v[1] ),
+			/* translators: %s: nama jejaring sosial */
+			esc_attr( sprintf( __( 'Bagikan ke %s', 'kabardewata' ), $v[0] ) ),
+			kd_icon( $k ) // phpcs:ignore WordPress.Security.EscapeOutput
+		);
+	}
+	echo '</div>';
+}
+
+/**
+ * Navigasi halaman.
+ *
+ * @param WP_Query|null $query Query khusus (beranda).
+ * @param int           $paged Halaman aktif.
+ */
+function kd_pagination( $query = null, $paged = 0 ) {
+	global $wp_query;
+	$q     = $query ? $query : $wp_query;
+	$paged = $paged ? $paged : max( 1, (int) get_query_var( 'paged' ) );
+	if ( $q->max_num_pages < 2 ) {
+		return;
+	}
+	$args = array(
+		'total'     => $q->max_num_pages,
+		'current'   => $paged,
+		'mid_size'  => 1,
+		'end_size'  => 1,
+		'prev_text' => '‹',
+		'next_text' => '›',
+	);
+	if ( $query ) {
+		$args['base']   = trailingslashit( home_url() ) . '%_%';
+		$args['format'] = 'page/%#%/';
+	}
+	$links = paginate_links( $args );
+	if ( $links ) {
+		echo '<nav class="pager" aria-label="' . esc_attr__( 'Halaman', 'kabardewata' ) . '">' . $links . '</nav>'; // phpcs:ignore WordPress.Security.EscapeOutput
+	}
+}
+
+/**
+ * Kolom samping: berita terbaru + iklan + widget.
+ *
+ * @param int[] $exclude ID artikel yang sudah tampil.
+ */
+function kd_sidebar( $exclude = array() ) {
+	$latest = new WP_Query(
+		array(
+			'post_type'              => 'post',
+			'posts_per_page'         => 6,
+			'post__not_in'           => $exclude,
+			'ignore_sticky_posts'    => true,
+			'no_found_rows'          => true,
+			'update_post_meta_cache' => false,
+			'update_post_term_cache' => false,
+		)
+	);
+	echo '<aside class="side">';
+	if ( $latest->have_posts() ) {
+		echo '<section class="widget"><h2 class="sec-title">' . esc_html( is_front_page() ? __( 'Berita Lainnya', 'kabardewata' ) : __( 'Terkini', 'kabardewata' ) ) . '</h2><ol class="rank">';
+		while ( $latest->have_posts() ) {
+			$latest->the_post();
+			kd_card( 'text' );
+		}
+		echo '</ol></section>';
+		wp_reset_postdata();
+	}
+	if ( is_active_sidebar( 'sidebar-1' ) ) {
+		dynamic_sidebar( 'sidebar-1' );
+	}
+	$ad = kd_get_ad( 'sidebar' );
+	if ( $ad ) {
+		echo '<div class="stick">' . $ad . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput
+	}
+	echo '</aside>';
+}
