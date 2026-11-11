@@ -33,6 +33,10 @@
 		}
 		echo '</' . $kd_tag . '>'; // phpcs:ignore WordPress.Security.EscapeOutput
 		?>
+		<details class="pop pop-search" name="kd-pop">
+			<summary aria-label="<?php esc_attr_e( 'Cari berita', 'kabardewata' ); ?>"><?php echo kd_icon( 'search' ); // phpcs:ignore ?></summary>
+			<div class="pop-panel"><?php get_search_form(); ?></div>
+		</details>
 		<details class="pop pop-menu" name="kd-pop">
 			<summary aria-label="<?php esc_attr_e( 'Menu', 'kabardewata' ); ?>"><?php echo kd_icon( 'menu' ); // phpcs:ignore ?></summary>
 			<div class="pop-panel">
@@ -52,9 +56,6 @@
 		</details>
 	</div>
 </header>
-<div class="sbar">
-	<div class="wrap"><?php get_search_form(); ?></div>
-</div>
 <nav class="strip" aria-label="<?php esc_attr_e( 'Kanal', 'kabardewata' ); ?>">
 	<div class="wrap">
 		<a class="strip-home<?php echo is_front_page() ? ' on' : ''; ?>" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php esc_attr_e( 'Beranda', 'kabardewata' ); ?>"><?php echo kd_icon( 'home' ); // phpcs:ignore ?></a>

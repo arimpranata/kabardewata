@@ -71,42 +71,67 @@ function kd_time( $post = null, $long = false ) {
  * @return WP_Term|null
  */
 function kd_primary_cat( $post_id = null ) {
-	$post_id = $post_id ? $post_id : get_the_ID();
-	$primary = (int) get_post_meta( $post_id, 'rank_math_primary_category', true );
-	if ( $primary ) {
-		$term = get_term( $primary, 'category' );
-		if ( $term && ! is_wp_error( $term ) ) {
-			return $term;
-		}
-	}
-	$cats = get_the_category( $post_id );
-	if ( ! $cats ) {
-		return null;
-	}
-	// "Berita" adalah payung umum; tampilkan kanal yang lebih spesifik bila ada.
-	$generic = apply_filters( 'kd_generic_categories', array( 'berita', 'lainnya', 'uncategorized' ) );
-	foreach ( $cats as $cat ) {
-		if ( ! in_array( $cat->slug, $generic, true ) ) {
-			return $cat;
-		}
-	}
-	return $cats[0];
+	$cats = kd_cats( $post_id );
+	return $cats ? $cats[0] : null;
 }
 
 /**
- * Label kategori.
+ * Semua kanal artikel: kanal spesifik lebih dulu (kanal utama paling depan),
+ * kanal umum seperti "Berita" hanya dipakai bila tidak ada yang lain.
  *
- * @param bool $link Sebagai tautan.
+ * @param int|null $post_id ID artikel.
+ * @return WP_Term[]
+ */
+function kd_cats( $post_id = null ) {
+	$post_id = $post_id ? $post_id : get_the_ID();
+	$cats    = get_the_category( $post_id );
+	if ( ! $cats ) {
+		return array();
+	}
+	$generic  = apply_filters( 'kd_generic_categories', array( 'berita', 'lainnya', 'uncategorized' ) );
+	$specific = array();
+	foreach ( $cats as $cat ) {
+		if ( ! in_array( $cat->slug, $generic, true ) ) {
+			$specific[] = $cat;
+		}
+	}
+	if ( ! $specific ) {
+		return array( $cats[0] );
+	}
+	$primary = (int) get_post_meta( $post_id, 'rank_math_primary_category', true );
+	if ( $primary ) {
+		usort(
+			$specific,
+			function ( $a, $b ) use ( $primary ) {
+				return ( $b->term_id === $primary ) <=> ( $a->term_id === $primary );
+			}
+		);
+	}
+	return $specific;
+}
+
+/**
+ * Label kanal. Di kartu berita paling banyak dua label (tanpa tautan,
+ * karena seluruh kartu sudah berupa tautan); di halaman artikel semua kanal
+ * tampil sebagai tautan.
+ *
+ * @param bool $link Sebagai tautan (halaman artikel).
  */
 function kd_cat_label( $link = false ) {
-	$cat = kd_primary_cat();
-	if ( ! $cat ) {
+	$cats = kd_cats();
+	if ( ! $cats ) {
 		return '';
 	}
-	if ( $link ) {
-		return '<a class="cat" href="' . esc_url( get_category_link( $cat ) ) . '">' . esc_html( $cat->name ) . '</a>';
+	if ( ! $link ) {
+		$cats = array_slice( $cats, 0, 2 );
 	}
-	return '<span class="cat">' . esc_html( $cat->name ) . '</span>';
+	$out = '';
+	foreach ( $cats as $cat ) {
+		$out .= $link
+			? '<a class="cat" href="' . esc_url( get_category_link( $cat ) ) . '">' . esc_html( $cat->name ) . '</a>'
+			: '<span class="cat">' . esc_html( $cat->name ) . '</span>';
+	}
+	return '<span class="cats">' . $out . '</span>';
 }
 
 /**
