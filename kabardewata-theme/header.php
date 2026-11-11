@@ -16,6 +16,7 @@
 <?php wp_body_open(); ?>
 <?php if ( is_singular( 'post' ) ) : ?><div class="progress" aria-hidden="true"></div><?php endif; ?>
 <a class="skip" href="#main"><?php esc_html_e( 'Langsung ke konten', 'kabardewata' ); ?></a>
+<?php kd_banner_top(); ?>
 <header class="hdr">
 	<div class="wrap hdr-in">
 		<?php
@@ -82,6 +83,5 @@
 if ( ! kd_is_builder_view() ) {
 	kd_ticker();
 }
-kd_ad( 'header' );
 ?>
 <main id="main" class="wrap">

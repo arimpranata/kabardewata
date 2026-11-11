@@ -7,6 +7,7 @@
 
 ?>
 </main>
+<?php kd_banner_rails(); ?>
 <footer class="ftr">
 	<div class="wrap" style="position:relative">
 		<a class="totop" href="#top" aria-label="<?php esc_attr_e( 'Kembali ke atas', 'kabardewata' ); ?>">↑</a>

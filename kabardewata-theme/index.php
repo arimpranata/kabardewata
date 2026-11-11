@@ -34,9 +34,7 @@ get_header();
 					} else {
 						kd_card( 'list' );
 					}
-					if ( 5 === ++$kd_n ) {
-						kd_ad( 'feed' );
-					}
+					++$kd_n;
 				}
 				?>
 			</div>

@@ -40,7 +40,6 @@ if ( 1 === $kd_paged && $kd_main->have_posts() ) :
 		</div>
 	</section>
 	<?php
-	kd_ad( 'home_1' );
 	kd_viral_section();
 endif;
 ?>
@@ -64,9 +63,7 @@ endif;
 					$kd_main->the_post();
 					$kd_shown[] = get_the_ID();
 					kd_card( 'list', 1 !== $kd_paged && $kd_n < 2 );
-					if ( 5 === ++$kd_n ) {
-						kd_ad( 'feed' );
-					}
+					++$kd_n;
 				}
 				wp_reset_postdata();
 				if ( ! $kd_n && ! $kd_shown ) {
@@ -119,9 +116,6 @@ if ( 1 === $kd_paged ) :
 			</div>
 		</section>
 		<?php
-		if ( 2 === ++$kd_b ) {
-			kd_ad( 'home_2' );
-		}
 	endforeach;
 endif;
 

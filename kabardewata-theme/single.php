@@ -18,6 +18,7 @@ $kd_id = get_the_ID();
 			<div class="byline">
 				<span><?php esc_html_e( 'Oleh', 'kabardewata' ); ?> <a href="<?php echo esc_url( get_author_posts_url( get_the_author_meta( 'ID' ) ) ); ?>" rel="author"><?php the_author(); ?></a></span>
 				<?php echo kd_time( null, true ); // phpcs:ignore ?>
+				<?php echo kd_views_label( null, true ); // phpcs:ignore ?>
 			</div>
 		</header>
 
@@ -41,8 +42,6 @@ $kd_id = get_the_ID();
 			</figure>
 		<?php endif; ?>
 
-		<?php kd_ad( 'article_top' ); ?>
-
 		<div class="entry">
 			<?php
 			the_content();
@@ -58,7 +57,6 @@ $kd_id = get_the_ID();
 		<?php
 		the_tags( '<div class="tags"><span>' . esc_html__( 'Topik:', 'kabardewata' ) . '</span> ', ' ', '</div>' );
 		kd_share();
-		kd_ad( 'article_bottom' );
 
 		$kd_rel = kd_related_ids( $kd_id );
 		if ( $kd_rel ) :

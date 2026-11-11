@@ -128,84 +128,114 @@ function kd_customize( $c ) {
 		)
 	);
 
-	// --- Iklan ------------------------------------------------------------
+	// --- Banner iklan ----------------------------------------------------
 	$c->add_section(
 		'kd_ads',
 		array(
-			'title'       => __( 'Kabardewata: Iklan / AdSense', 'kabardewata' ),
-			'description' => __( 'Tiap posisi boleh diisi ID slot AdSense (angka saja, mis. 1234567890) atau kode iklan/banner lengkap. Posisi yang kosong tidak ditampilkan.', 'kabardewata' ),
+			'title'       => __( 'Kabardewata: Banner Iklan', 'kabardewata' ),
+			'description' => __( 'Banner langsung tanpa jaringan iklan. Kosongkan URL gambar untuk memakai visual bawaan tema.', 'kabardewata' ),
 			'priority'    => 31,
 		)
 	);
-
-	$c->add_setting(
-		'kd_adsense_client',
-		array(
-			'default'           => '',
-			'sanitize_callback' => 'sanitize_text_field',
-		)
-	);
-	$c->add_control(
-		'kd_adsense_client',
-		array(
-			'label'       => __( 'ID penerbit AdSense', 'kabardewata' ),
-			'description' => __( 'Contoh: ca-pub-1234567890123456', 'kabardewata' ),
-			'section'     => 'kd_ads',
-			'type'        => 'text',
-		)
-	);
-
-	$c->add_setting(
-		'kd_adsense_load',
-		array(
-			'default'           => ! defined( 'GOOGLESITEKIT_VERSION' ),
-			'sanitize_callback' => 'kd_sanitize_bool',
-		)
-	);
-	$c->add_control(
-		'kd_adsense_load',
-		array(
-			'label'       => __( 'Muat skrip AdSense dari tema', 'kabardewata' ),
-			'description' => __( 'Matikan bila skrip AdSense sudah dipasang oleh Site Kit atau plugin lain, agar tidak ganda.', 'kabardewata' ),
-			'section'     => 'kd_ads',
-			'type'        => 'checkbox',
-		)
-	);
-
-	$c->add_setting(
-		'kd_ads_strict',
-		array(
-			'default'           => false,
-			'sanitize_callback' => 'kd_sanitize_bool',
-		)
-	);
-	$c->add_control(
-		'kd_ads_strict',
-		array(
-			'label'       => __( 'Mode ketat: tahan skrip AdSense tema sampai pengunjung setuju', 'kabardewata' ),
-			'description' => __( 'Hanya berlaku untuk skrip yang dimuat tema. Bila mati, skrip tetap dimuat dengan Consent Mode (tanpa cookie iklan sebelum ada persetujuan).', 'kabardewata' ),
-			'section'     => 'kd_ads',
-			'type'        => 'checkbox',
-		)
-	);
-
-	foreach ( kd_ad_positions() as $pos => $label ) {
+	foreach ( kd_banners() as $pos => $b ) {
 		$c->add_setting(
-			'kd_ad_' . $pos,
+			'kd_banner_' . $pos,
 			array(
-				'default'           => '',
-				'sanitize_callback' => 'kd_sanitize_ad',
+				'default'           => true,
+				'sanitize_callback' => 'kd_sanitize_bool',
 			)
 		);
 		$c->add_control(
-			'kd_ad_' . $pos,
+			'kd_banner_' . $pos,
+			array(
+				/* translators: 1: posisi banner, 2: nama pengiklan */
+				'label'   => sprintf( __( '%1$s (%2$s)', 'kabardewata' ), $b['label'], $b['name'] ),
+				'section' => 'kd_ads',
+				'type'    => 'checkbox',
+			)
+		);
+		foreach ( array(
+			'url' => __( 'Tautan tujuan', 'kabardewata' ),
+			'img' => __( 'URL gambar pengganti (opsional)', 'kabardewata' ),
+		) as $key => $label ) {
+			$c->add_setting(
+				'kd_banner_' . $pos . '_' . $key,
+				array(
+					'default'           => '',
+					'sanitize_callback' => 'esc_url_raw',
+				)
+			);
+			$c->add_control(
+				'kd_banner_' . $pos . '_' . $key,
+				array(
+					'label'       => $label,
+					'section'     => 'kd_ads',
+					'type'        => 'url',
+					'input_attrs' => array( 'placeholder' => 'url' === $key ? $b['url'] : '' ),
+				)
+			);
+		}
+	}
+	$c->add_setting(
+		'kd_block_adsense',
+		array(
+			'default'           => true,
+			'sanitize_callback' => 'kd_sanitize_bool',
+		)
+	);
+	$c->add_control(
+		'kd_block_adsense',
+		array(
+			'label'       => __( 'Matikan Google AdSense', 'kabardewata' ),
+			'description' => __( 'Memblokir skrip AdSense dari Site Kit atau plugin lain di seluruh situs.', 'kabardewata' ),
+			'section'     => 'kd_ads',
+			'type'        => 'checkbox',
+		)
+	);
+
+	// --- Pembaca & viral --------------------------------------------------
+	$c->add_section(
+		'kd_views',
+		array(
+			'title'    => __( 'Kabardewata: Pembaca & Viral', 'kabardewata' ),
+			'priority' => 31,
+		)
+	);
+	foreach ( array(
+		'kd_views_show' => __( 'Tampilkan jumlah pembaca di setiap berita', 'kabardewata' ),
+		'kd_viral_auto' => __( 'Masukkan berita ke kategori Viral secara otomatis', 'kabardewata' ),
+	) as $id => $label ) {
+		$c->add_setting(
+			$id,
+			array(
+				'default'           => true,
+				'sanitize_callback' => 'kd_sanitize_bool',
+			)
+		);
+		$c->add_control(
+			$id,
 			array(
 				'label'   => $label,
-				'section' => 'kd_ads',
-				'type'    => 'textarea',
+				'section' => 'kd_views',
+				'type'    => 'checkbox',
 			)
 		);
 	}
+	$c->add_setting(
+		'kd_viral_min',
+		array(
+			'default'           => 500,
+			'sanitize_callback' => 'absint',
+		)
+	);
+	$c->add_control(
+		'kd_viral_min',
+		array(
+			'label'   => __( 'Jumlah pembaca untuk masuk Viral', 'kabardewata' ),
+			'section' => 'kd_views',
+			'type'    => 'number',
+		)
+	);
 
 	// --- Data pribadi -----------------------------------------------------
 	$c->add_section(

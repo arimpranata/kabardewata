@@ -29,25 +29,31 @@ Angka "tema ini" diukur di WordPress lokal dengan 40 artikel salinan dari situs,
 - **Gambar hemat kuota**: `srcset`/`sizes` mengikuti lebar kolom, lazy-load, dan gambar utama diprioritaskan (LCP). Memakai ukuran gambar bawaan WordPress, jadi **tidak perlu regenerate thumbnail**.
 - **Mode ringan** (aktif secara bawaan): CSS/JS Elementor, PRO Elements, Header Footer Elementor, Font Awesome, Google Fonts, dan jQuery tidak dimuat di beranda, arsip, dan artikel. Header/footer Elementor lama dinonaktifkan. Halaman yang memang dibangun dengan Elementor tetap tampil normal.
 
-## AdSense
+## Banner iklan (tanpa AdSense)
 
-Atur di **Tampilan → Sesuaikan → Kabardewata: Iklan / AdSense**.
+Atur di **Tampilan → Sesuaikan → Kabardewata: Banner Iklan**.
 
-- 9 posisi: bawah menu, beranda (2), dalam daftar berita, artikel (bawah foto, setelah paragraf ke-3, setelah paragraf ke-8, setelah isi), dan sidebar menempel.
-- Tiap posisi diisi **ID slot** (angka saja) atau **kode iklan/banner lengkap**. Posisi kosong tidak dicetak.
-- Setiap slot punya tinggi yang sudah dipesan, sehingga tata letak tidak bergeser saat iklan muncul (CLS 0 pada pengujian lokal).
-- Iklan dalam artikel hanya disisipkan di antara paragraf dan hanya bila masih tersisa minimal dua paragraf setelahnya.
-- Iklan **tidak** tampil di halaman 404, hasil pencarian kosong, pratinjau, dan halaman statis (Tentang, Kontak, Kebijakan Privasi).
-- Label slot memakai "Advertisement", salah satu label yang diizinkan AdSense.
-- Bila Site Kit sudah memasang skrip AdSense, biarkan opsi "Muat skrip AdSense dari tema" mati agar tidak ganda.
+- **Di atas menu:** Lightandpulse. **Melayang kiri:** uvasara.com. **Melayang kanan:** Kliniku (medkliniku.com).
+- Visual dibuat dengan HTML/CSS di dalam tema: tanpa gambar, skrip, atau pelacak. Tiap banner bisa dimatikan, diganti tautannya, atau diganti dengan gambar sendiri.
+- Banner kiri/kanan menempel di sisi halaman pada layar selebar 1540px ke atas dan punya tombol tutup. Di layar lebih sempit keduanya tampil sebagai dua kartu di atas footer agar tidak menutupi berita.
+- **AdSense dimatikan:** tag AdSense dari Site Kit diblokir dan skrip `pagead2.googlesyndication.com` dibuang dari halaman. Slot iklan AdSense lama sudah dihapus dari tema.
+
+## Jumlah pembaca dan viral otomatis
+
+Atur di **Tampilan → Sesuaikan → Kabardewata: Pembaca & Viral**.
+
+- Halaman artikel mengirim satu permintaan kecil ke `wp-json/kd/v1/view/<id>` sehingga hitungan tetap jalan walau halaman di-cache. Satu hitungan per peramban per artikel per 24 jam.
+- Yang disimpan hanya angka per artikel (meta `kd_views`); tidak ada alamat IP, cookie, atau pengenal pengunjung.
+- Jumlah pembaca tampil di kartu berita (bila sudah ada pembaca) dan di halaman artikel, serta sebagai kolom "Dibaca" di daftar pos wp-admin.
+- Artikel otomatis masuk kategori **Viral** saat pembacanya mencapai 500 (bisa diubah). Kategori lain tidak disentuh.
+- Angka di kartu mengikuti cache halaman, jadi bisa tertinggal sampai cache diperbarui.
 
 ## Data pribadi (UU 27/2022 tentang PDP)
 
 Atur di **Tampilan → Sesuaikan → Kabardewata: Data Pribadi (UU PDP)**.
 
 - **Form komentar**: kolom situs web dihapus (minimisasi data); ada pemberitahuan berisi dasar pemrosesan, tujuan, jenis data, retensi, jangka waktu, penerima, dan hak subjek; kotak persetujuan tidak tercentang dan diperiksa juga di server; bukti persetujuan (waktu, versi teks, tujuan) disimpan sebagai meta komentar `kd_pdp_consent`.
-- **Cookie iklan/statistik**: Google Consent Mode v2 dengan nilai awal *ditolak*, banner pilihan per tujuan (statistik, iklan personal), dan tautan "Pengaturan cookie" di footer untuk mengubah pilihan. Pilihan disimpan di peramban pengunjung.
-- **Mode ketat** (opsional, di bagian Iklan): skrip AdSense yang dimuat tema ditahan sampai pengunjung menyetujui iklan.
+- **Cookie statistik**: Google Consent Mode v2 dengan nilai awal *ditolak*, banner pilihan untuk statistik, dan tautan "Pengaturan cookie" di footer. Izin iklan selalu ditolak karena situs tidak memakai jaringan iklan.
 - Tanpa Gravatar, tanpa Google Fonts, dan tombol bagikan hanya berupa tautan biasa — tidak ada data yang terkirim ke pihak ketiga sebelum pengunjung mengekliknya.
 
 Naikkan `KD_PDP_VERSION` di `inc/privacy.php` setiap kali teks pemberitahuan diubah. Ini alat bantu, bukan nasihat hukum.

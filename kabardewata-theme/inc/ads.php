@@ -1,10 +1,11 @@
 <?php
 /**
- * Slot iklan (Google AdSense atau banner langsung).
+ * Iklan banner langsung (tanpa jaringan iklan pihak ketiga).
  *
- * Setiap slot punya tinggi yang sudah dipesan di CSS supaya tata letak tidak
- * bergeser saat iklan muncul (CLS), dan slot yang kosong tidak dicetak sama
- * sekali sehingga tidak ada kotak kosong.
+ * Tiga posisi: banner di atas menu, banner melayang kiri, dan banner
+ * melayang kanan. Visualnya dibuat dengan HTML/CSS di dalam tema — tidak
+ * ada gambar, skrip, atau pelacak yang dimuat — dan bisa diganti dengan
+ * gambar sendiri lewat Sesuaikan.
  *
  * @package Kabardewata
  */
@@ -14,193 +15,173 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Daftar posisi iklan.
+ * Posisi banner dan pengiklan bawaannya.
  */
-function kd_ad_positions() {
+function kd_banners() {
 	return array(
-		'header'         => __( 'Bawah menu (semua halaman)', 'kabardewata' ),
-		'home_1'         => __( 'Beranda: setelah berita utama', 'kabardewata' ),
-		'home_2'         => __( 'Beranda: di antara kanal', 'kabardewata' ),
-		'feed'           => __( 'Di dalam daftar berita (setelah berita ke-5)', 'kabardewata' ),
-		'article_top'    => __( 'Artikel: di bawah foto utama', 'kabardewata' ),
-		'article_in_1'   => __( 'Artikel: setelah paragraf ke-3', 'kabardewata' ),
-		'article_in_2'   => __( 'Artikel: setelah paragraf ke-8', 'kabardewata' ),
-		'article_bottom' => __( 'Artikel: setelah isi berita', 'kabardewata' ),
-		'sidebar'        => __( 'Sidebar (menempel saat digulir, desktop)', 'kabardewata' ),
+		'top'   => array(
+			'label' => __( 'Banner di atas menu', 'kabardewata' ),
+			'name'  => 'Lightandpulse',
+			'url'   => 'https://lightandpulse.com/',
+		),
+		'left'  => array(
+			'label' => __( 'Banner melayang kiri', 'kabardewata' ),
+			'name'  => 'uvasara.com',
+			'url'   => 'https://uvasara.com/',
+		),
+		'right' => array(
+			'label' => __( 'Banner melayang kanan', 'kabardewata' ),
+			'name'  => 'Kliniku',
+			'url'   => 'https://medkliniku.com/',
+		),
 	);
 }
 
 /**
- * ID penerbit AdSense dalam bentuk ca-pub-XXXXXXXXXXXXXXXX.
- */
-function kd_adsense_client() {
-	$id = preg_replace( '/[^0-9]/', '', (string) get_theme_mod( 'kd_adsense_client', '' ) );
-	return $id ? 'ca-pub-' . $id : '';
-}
-
-/**
- * Jangan tampilkan iklan pada tampilan yang dilarang kebijakan AdSense
- * (halaman tanpa konten: 404, hasil pencarian kosong, pratinjau)
- * maupun halaman statis yang isinya tipis.
- */
-function kd_ads_allowed() {
-	if ( is_404() || is_preview() || is_customize_preview() || is_feed() ) {
-		return false;
-	}
-	// Halaman statis (Tentang, Kontak, Kebijakan Privasi) dibiarkan bersih.
-	if ( is_page() && ! is_front_page() ) {
-		return false;
-	}
-	if ( ( is_search() || is_archive() ) && ! have_posts() ) {
-		return false;
-	}
-	return (bool) apply_filters( 'kd_ads_allowed', true );
-}
-
-/**
- * HTML untuk satu posisi iklan, atau string kosong jika belum diisi.
+ * Banner tampil di halaman ini? Halaman kosong (404) dan halaman yang
+ * dibangun dengan page builder dibiarkan bersih.
  *
- * @param string $pos Nama posisi.
+ * @param string $pos Posisi.
  */
-function kd_get_ad( $pos ) {
-	if ( ! kd_ads_allowed() ) {
-		return '';
+function kd_banner_on( $pos ) {
+	if ( ! get_theme_mod( 'kd_banner_' . $pos, true ) || is_404() ) {
+		return false;
 	}
-
-	$val = trim( (string) get_theme_mod( 'kd_ad_' . $pos, '' ) );
-	if ( '' === $val ) {
-		return '';
-	}
-
-	if ( ctype_digit( $val ) ) {
-		// Hanya ID slot: tema yang membuat unit iklan responsifnya.
-		$client = kd_adsense_client();
-		if ( ! $client ) {
-			return '';
-		}
-		$code = sprintf(
-			'<ins class="adsbygoogle" style="display:block" data-ad-client="%s" data-ad-slot="%s" data-ad-format="%s" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script>',
-			esc_attr( $client ),
-			esc_attr( $val ),
-			'sidebar' === $pos ? 'vertical' : 'auto'
-		);
-	} else {
-		// Kode iklan lengkap atau banner (<a><img></a>) dari admin.
-		$code = $val;
-	}
-
-	return '<div class="ad ad-' . esc_attr( str_replace( '_', '-', $pos ) ) . '"><span class="ad-label">Advertisement</span>' . $code . '</div>';
+	return (bool) apply_filters( 'kd_banner_on', true, $pos );
 }
 
 /**
- * Cetak satu posisi iklan.
+ * Isi banner: gambar kustom bila diisi, selain itu visual bawaan.
  *
- * @param string $pos Nama posisi.
+ * @param string $pos Posisi.
  */
-function kd_ad( $pos ) {
-	echo kd_get_ad( $pos ); // phpcs:ignore WordPress.Security.EscapeOutput
+function kd_banner_inner( $pos ) {
+	$img = esc_url( get_theme_mod( 'kd_banner_' . $pos . '_img', '' ) );
+	$b   = kd_banners()[ $pos ];
+	if ( $img ) {
+		return '<img src="' . $img . '" alt="' . esc_attr( $b['name'] ) . '" loading="' . ( 'top' === $pos ? 'eager' : 'lazy' ) . '" decoding="async">';
+	}
+
+	switch ( $pos ) {
+		case 'top':
+			return '<span class="lp-pulse" aria-hidden="true"><svg viewBox="0 0 120 32" width="120" height="32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16h26l7-11 9 22 8-17 5 6h20l5-8 6 14 4-6h26"/></svg></span>'
+				. '<span class="lp-txt"><b>Lightandpulse</b><span>Brightens up your brand. Digital agency from Bali, since 2012.</span></span>'
+				. '<span class="adv-cta">Start a project <i>→</i></span>';
+
+		case 'left':
+			return '<span class="adv-eye">Undangan digital</span>'
+				. '<span class="uv-art" aria-hidden="true"><span class="uv-card"><i></i><i></i><i></i><b></b></span></span>'
+				. '<span class="adv-h">Satu undangan. Kenangan dari semua sudut.</span>'
+				. '<span class="adv-p">Untuk pawiwahan &amp; acara keluarga. Tamu memotret lewat QR, tanpa aplikasi.</span>'
+				. '<span class="adv-cta">Coba pratinjau gratis</span>'
+				. '<span class="adv-brand">uvasara.com</span>';
+
+		default:
+			return '<span class="adv-eye">Sistem untuk klinik</span>'
+				. '<span class="kl-art" aria-hidden="true"><span><b>1</b><i>08.00</i><em>Selesai</em></span><span><b>2</b><i>08.30</i><em class="now">Diperiksa</em></span><span><b>3</b><i>09.00</i><em class="wait">Menunggu</em></span></span>'
+				. '<span class="adv-h">Pasien daftar dari rumah.</span>'
+				. '<span class="adv-p">Pendaftaran online, antrean, rekam medis, dan jadwal kontrol dalam satu tempat.</span>'
+				. '<span class="adv-cta">Minta demo</span>'
+				. '<span class="adv-brand">klinik<b>ku</b> · medkliniku.com</span>';
+	}
 }
 
 /**
- * Skrip AdSense dimuat sekali, async, hanya bila diminta. Bila Site Kit
- * sudah memasang skripnya, opsi ini dibiarkan mati agar tidak ganda.
+ * Tautan banner.
+ *
+ * @param string $pos Posisi.
  */
-function kd_adsense_script() {
-	$client = kd_adsense_client();
-	if ( ! $client || ! get_theme_mod( 'kd_adsense_load', ! defined( 'GOOGLESITEKIT_VERSION' ) ) || ! kd_ads_allowed() ) {
-		return;
-	}
-	$src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' . rawurlencode( $client );
-
-	if ( get_theme_mod( 'kd_ads_strict', false ) && kd_cookie_banner_on() ) {
-		// Mode ketat: skrip baru dipasang setelah pengunjung menyetujui iklan.
-		printf(
-			'<script>window.kdLoadAds=function(){if(window.kdAds)return;window.kdAds=1;var s=document.createElement("script");s.async=true;s.crossOrigin="anonymous";s.src=%s;document.head.appendChild(s)};if(window.kdConsent&&kdConsent.ads)kdLoadAds();</script>' . "\n",
-			wp_json_encode( $src )
-		);
-		return;
-	}
-
-	printf(
-		'<script async src="%s" crossorigin="anonymous"></script>' . "\n", // phpcs:ignore WordPress.WP.EnqueuedResources
-		esc_url( $src )
+function kd_banner_link( $pos ) {
+	$b   = kd_banners()[ $pos ];
+	$url = get_theme_mod( 'kd_banner_' . $pos . '_url', '' );
+	$url = $url ? $url : $b['url'];
+	return sprintf(
+		'<a class="adv adv-%1$s" href="%2$s" target="_blank" rel="sponsored noopener" aria-label="%3$s">%4$s</a>',
+		esc_attr( $pos ),
+		esc_url( $url ),
+		/* translators: %s: nama pengiklan */
+		esc_attr( sprintf( __( 'Iklan: %s', 'kabardewata' ), $b['name'] ) ),
+		kd_banner_inner( $pos ) // phpcs:ignore WordPress.Security.EscapeOutput
 	);
 }
-add_action( 'wp_head', 'kd_adsense_script', 20 );
 
 /**
- * Sambungan lebih awal ke server iklan bila ada slot yang terisi.
- *
- * @param array  $urls URL.
- * @param string $rel  Jenis hint.
+ * Banner di atas menu.
  */
-function kd_ad_hints( $urls, $rel ) {
-	if ( 'preconnect' === $rel && kd_adsense_client() ) {
-		$urls[] = array(
-			'href' => 'https://pagead2.googlesyndication.com',
-			'crossorigin',
-		);
+function kd_banner_top() {
+	if ( ! kd_banner_on( 'top' ) ) {
+		return;
 	}
-	return $urls;
+	echo '<div class="topad"><span class="ad-label">' . esc_html__( 'Iklan', 'kabardewata' ) . '</span>' . kd_banner_link( 'top' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput
 }
-add_filter( 'wp_resource_hints', 'kd_ad_hints', 10, 2 );
 
 /**
- * Sisipkan iklan dan tautan "Baca juga" di dalam isi artikel.
- *
- * Iklan hanya disisipkan di antara paragraf tingkat atas dan hanya bila
- * artikelnya cukup panjang, supaya porsi iklan tidak melebihi konten.
- *
- * @param string $content Isi artikel.
+ * Banner melayang kiri dan kanan. Di layar lebar keduanya menempel di sisi
+ * halaman; di layar sempit (ponsel, tablet, laptop) tampil sebagai dua
+ * kartu di atas footer supaya tidak menutupi berita. Tombol tutup memakai
+ * checkbox, tanpa JavaScript.
  */
-function kd_in_article( $content ) {
-	if ( ! is_singular( 'post' ) || ! in_the_loop() || ! is_main_query() ) {
-		return $content;
+function kd_banner_rails() {
+	if ( kd_is_builder_view() ) {
+		return;
 	}
-
-	$inserts = array();
-	$related = kd_related_ids( get_the_ID() );
-
-	if ( $related ) {
-		$inserts[2] = sprintf(
-			'<p class="also"><b>%s</b> <a href="%s">%s</a></p>',
-			esc_html__( 'Baca juga:', 'kabardewata' ),
-			esc_url( get_permalink( $related[0] ) ),
-			esc_html( get_the_title( $related[0] ) )
-		);
-	}
-
-	$inserts[3] = ( isset( $inserts[3] ) ? $inserts[3] : '' ) . kd_get_ad( 'article_in_1' );
-	$inserts[8] = kd_get_ad( 'article_in_2' );
-
-	$parts = explode( '</p>', $content );
-	$total = count( $parts ) - 1;
-	$out   = '';
-	$depth = 0;
-	$n     = 0;
-
-	foreach ( $parts as $i => $part ) {
-		$out .= $part;
-		if ( $i >= $total ) {
-			break;
-		}
-		$out .= '</p>';
-
-		// Lewati paragraf di dalam kutipan, tabel, daftar, atau figure.
-		$depth += preg_match_all( '#<(blockquote|table|ul|ol|figure|div)\b#i', $part );
-		$depth -= preg_match_all( '#</(blockquote|table|ul|ol|figure|div)>#i', $part );
-		if ( $depth > 0 ) {
+	$out = '';
+	foreach ( array( 'left', 'right' ) as $pos ) {
+		if ( ! kd_banner_on( $pos ) ) {
 			continue;
 		}
-		$depth = 0;
-		++$n;
-
-		// Sisakan minimal dua paragraf setelah sisipan.
-		if ( ! empty( $inserts[ $n ] ) && ( $total - $i ) > 2 ) {
-			$out .= $inserts[ $n ];
-		}
+		$out .= sprintf(
+			'<aside class="rail rail-%1$s"><input type="checkbox" id="rail-x-%1$s" class="rail-x" aria-label="%2$s"><label for="rail-x-%1$s" title="%2$s">×</label><span class="ad-label">%3$s</span>%4$s</aside>',
+			esc_attr( $pos ),
+			esc_attr__( 'Tutup iklan', 'kabardewata' ),
+			esc_html__( 'Iklan', 'kabardewata' ),
+			kd_banner_link( $pos ) // phpcs:ignore WordPress.Security.EscapeOutput
+		);
 	}
-
-	return $out;
+	if ( $out ) {
+		echo '<div class="rails">' . $out . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput
+	}
 }
-add_filter( 'the_content', 'kd_in_article', 20 );
+
+/**
+ * AdSense dimatikan: tag dari Site Kit diblokir dan skrip AdSense yang
+ * didaftarkan plugin lain tidak dicetak.
+ */
+function kd_block_adsense() {
+	if ( get_theme_mod( 'kd_block_adsense', true ) ) {
+		add_filter( 'googlesitekit_adsense_tag_blocked', '__return_true' );
+		add_filter( 'googlesitekit_adsense_tag_amp_blocked', '__return_true' );
+		add_filter( 'script_loader_tag', 'kd_strip_adsense_tag', 20, 3 );
+		add_action( 'template_redirect', 'kd_adsense_buffer', 1 );
+	}
+}
+add_action( 'after_setup_theme', 'kd_block_adsense' );
+
+/**
+ * Buang tag skrip AdSense yang masuk antrean WordPress.
+ *
+ * @param string $tag    Tag HTML.
+ * @param string $handle Nama aset.
+ * @param string $src    URL aset.
+ */
+function kd_strip_adsense_tag( $tag, $handle, $src ) {
+	return ( $src && false !== strpos( $src, 'pagead2.googlesyndication.com' ) ) ? '' : $tag;
+}
+
+/**
+ * Jaring pengaman untuk skrip AdSense yang dicetak langsung ke halaman.
+ */
+function kd_adsense_buffer() {
+	if ( is_admin() || is_feed() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+		return;
+	}
+	ob_start(
+		function ( $html ) {
+			if ( false === strpos( $html, 'pagead2.googlesyndication.com' ) ) {
+				return $html;
+			}
+			$clean = preg_replace( '#<script\b[^>]*pagead2\.googlesyndication\.com[^>]*>\s*</script>#i', '', $html );
+			return null === $clean ? $html : $clean;
+		}
+	);
+}

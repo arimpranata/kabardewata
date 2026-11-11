@@ -176,7 +176,7 @@ function kd_card( $type = 'list', $eager = false ) {
 				kd_thumb( 'large', '(max-width:760px) 100vw, 720px', $eager ),
 				kd_cat_label(),
 				$title,
-				kd_time()
+				kd_time() . kd_views_label()
 			); // phpcs:ignore WordPress.Security.EscapeOutput
 			break;
 
@@ -187,7 +187,7 @@ function kd_card( $type = 'list', $eager = false ) {
 				kd_thumb( 'medium_large', '(max-width:600px) 50vw, 270px', $eager ),
 				kd_cat_label(),
 				$title,
-				kd_time()
+				kd_time() . kd_views_label()
 			); // phpcs:ignore WordPress.Security.EscapeOutput
 			break;
 
@@ -196,7 +196,7 @@ function kd_card( $type = 'list', $eager = false ) {
 				'<li><a href="%s">%s</a><span class="meta">%s</span></li>',
 				$url,
 				$title,
-				kd_time()
+				kd_time() . kd_views_label()
 			); // phpcs:ignore WordPress.Security.EscapeOutput
 			break;
 
@@ -207,7 +207,7 @@ function kd_card( $type = 'list', $eager = false ) {
 				kd_thumb( 'medium', '(max-width:600px) 112px, 200px', $eager ),
 				kd_cat_label(),
 				$title,
-				kd_time()
+				kd_time() . kd_views_label()
 			); // phpcs:ignore WordPress.Security.EscapeOutput
 	}
 }
@@ -384,10 +384,6 @@ function kd_sidebar( $exclude = array() ) {
 	if ( is_active_sidebar( 'sidebar-1' ) ) {
 		dynamic_sidebar( 'sidebar-1' );
 	}
-	$ad = kd_get_ad( 'sidebar' );
-	if ( $ad ) {
-		echo '<div class="stick">' . $ad . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput
-	}
 	echo '</aside>';
 }
 
@@ -469,7 +465,7 @@ function kd_viral_section() {
 			kd_thumb( 'medium_large', '(max-width:600px) 64vw, 250px' ), // phpcs:ignore WordPress.Security.EscapeOutput
 			++$n, // phpcs:ignore WordPress.Security.EscapeOutput
 			get_the_title(), // phpcs:ignore WordPress.Security.EscapeOutput
-			kd_time() // phpcs:ignore WordPress.Security.EscapeOutput
+			kd_time() . kd_views_label() // phpcs:ignore WordPress.Security.EscapeOutput
 		);
 	}
 	wp_reset_postdata();

@@ -4,14 +4,14 @@
  *
  * Titik data di tema ini:
  *  1. Form komentar  — nama, email, isi komentar, alamat IP (dicatat WordPress).
- *  2. Cookie/skrip iklan dan statistik pihak ketiga (Google AdSense/Analytics).
+ *  2. Cookie statistik pihak ketiga (Google Analytics).
  *
  * Yang dikerjakan berkas ini:
  *  - Pemberitahuan 7 unsur Pasal 21 (1) + kotak persetujuan yang tidak
  *    tercentang (Pasal 20 (2) a, Pasal 22) di form komentar.
  *  - Bukti persetujuan direkam sebagai meta komentar (Pasal 24).
  *  - Google Consent Mode v2 dengan nilai awal "ditolak" dan banner pilihan
- *    per tujuan (statistik / iklan personal).
+ *    untuk cookie statistik.
  *
  * @package Kabardewata
  */
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // Naikkan versi ini setiap kali teks pemberitahuan diubah; persetujuan lama
 // tetap tercatat dengan versinya, dan banner cookie akan muncul kembali.
-define( 'KD_PDP_VERSION', '2026-11-v1' );
+define( 'KD_PDP_VERSION', '2026-11-v2' );
 
 /**
  * Nama pengendali data.
@@ -187,7 +187,7 @@ function kd_pdp_record_consent( $comment_id ) {
 add_action( 'comment_post', 'kd_pdp_record_consent' );
 
 /* -------------------------------------------------------------------------
- * 2. Cookie iklan dan statistik
+ * 2. Cookie statistik
  * ---------------------------------------------------------------------- */
 
 /**
@@ -198,21 +198,22 @@ function kd_cookie_banner_on() {
 }
 
 /**
- * Consent Mode v2: semua izin "ditolak" sampai pengunjung memilih. Dicetak
- * paling awal di <head> supaya berlaku juga untuk skrip dari Site Kit.
+ * Consent Mode v2: izin statistik "ditolak" sampai pengunjung memilih, dan
+ * izin iklan selalu ditolak karena situs tidak lagi memakai jaringan iklan.
+ * Dicetak paling awal di <head> supaya berlaku juga untuk skrip Site Kit.
  */
 function kd_consent_default() {
 	if ( ! kd_cookie_banner_on() ) {
 		return;
 	}
 	?>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.kdConsent=(function(){try{var c=JSON.parse(localStorage.getItem('kd_consent'));return c&&c.v==='<?php echo esc_js( KD_PDP_VERSION ); ?>'?c:null}catch(e){return null}})();(function(c){var a=c&&c.ads?'granted':'denied',s=c&&c.stats?'granted':'denied';gtag('consent','default',{ad_storage:a,ad_user_data:a,ad_personalization:a,analytics_storage:s,wait_for_update:500})})(window.kdConsent);</script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.kdConsent=(function(){try{var c=JSON.parse(localStorage.getItem('kd_consent'));return c&&c.v==='<?php echo esc_js( KD_PDP_VERSION ); ?>'?c:null}catch(e){return null}})();gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:window.kdConsent&&kdConsent.stats?'granted':'denied',wait_for_update:500});</script>
 	<?php
 }
 add_action( 'wp_head', 'kd_consent_default', 0 );
 
 /**
- * Banner pilihan cookie + skrip kecilnya (±1 KB, tanpa pustaka).
+ * Banner pilihan cookie + skrip kecilnya (tanpa pustaka).
  */
 function kd_cookie_banner() {
 	if ( ! kd_cookie_banner_on() ) {
@@ -221,19 +222,15 @@ function kd_cookie_banner() {
 	?>
 <div class="cookie" id="kd-cookie" role="dialog" aria-label="Pilihan cookie" hidden>
 	<b>Pilihan cookie 🍪</b>
-	<p><?php echo esc_html( kd_pdp_controller() ); ?> dan mitra (Google) memakai cookie untuk statistik pengunjung dan iklan. Tanpa persetujuan Anda, cookie tersebut tidak dipasang dan iklan tampil tanpa personalisasi. <a href="<?php echo esc_url( kd_pdp_policy_url() ); ?>">Kebijakan Privasi</a></p>
-	<details>
-		<summary>Atur per tujuan</summary>
-		<label><input type="checkbox" name="pdp_consent_statistik" value="1"> Statistik pengunjung (Google Analytics)</label>
-		<label><input type="checkbox" name="pdp_consent_iklan" value="1"> Iklan yang dipersonalisasi (Google AdSense). Data dapat diproses di luar Indonesia.</label>
-		<button type="button" class="btn btn-ghost btn-sm" data-c="save">Simpan pilihan</button>
-	</details>
+	<p><?php echo esc_html( kd_pdp_controller() ); ?> memakai Google Analytics untuk statistik pengunjung; data dapat diproses di luar Indonesia. Tanpa persetujuan Anda, cookie statistik tidak dipasang. Situs ini tidak memakai cookie iklan. <a href="<?php echo esc_url( kd_pdp_policy_url() ); ?>">Kebijakan Privasi</a></p>
+	<input type="hidden" name="pdp_context" value="cookie-statistik">
+	<input type="hidden" name="pdp_notice_version" value="<?php echo esc_attr( KD_PDP_VERSION ); ?>">
 	<div class="cookie-btns">
-		<button type="button" class="btn btn-ghost" data-c="none">Tolak</button>
-		<button type="button" class="btn" data-c="all">Setuju semua</button>
+		<button type="button" class="btn btn-ghost" data-c="0">Tolak</button>
+		<button type="button" class="btn" data-c="1">Setuju statistik</button>
 	</div>
 </div>
-<script>(function(){var V='<?php echo esc_js( KD_PDP_VERSION ); ?>',b=document.getElementById('kd-cookie');if(!b)return;function q(n){return b.querySelector('[name='+n+']')}function save(a,s){try{localStorage.setItem('kd_consent',JSON.stringify({v:V,ads:!!a,stats:!!s,t:new Date().toISOString()}))}catch(e){}var x=a?'granted':'denied';gtag('consent','update',{ad_storage:x,ad_user_data:x,ad_personalization:x,analytics_storage:s?'granted':'denied'});b.hidden=true;if(a&&window.kdLoadAds)kdLoadAds()}if(!window.kdConsent)b.hidden=false;else{q('pdp_consent_iklan').checked=!!kdConsent.ads;q('pdp_consent_statistik').checked=!!kdConsent.stats}b.addEventListener('click',function(e){var t=e.target.closest('[data-c]');if(!t)return;var m=t.getAttribute('data-c');if(m==='all')save(1,1);else if(m==='none')save(0,0);else save(q('pdp_consent_iklan').checked,q('pdp_consent_statistik').checked)});document.addEventListener('click',function(e){if(e.target.closest('[data-cookie-open]')){e.preventDefault();b.hidden=false}})})();</script>
+<script>(function(){var V='<?php echo esc_js( KD_PDP_VERSION ); ?>',b=document.getElementById('kd-cookie');if(!b)return;function save(s){try{localStorage.setItem('kd_consent',JSON.stringify({v:V,stats:!!s,t:new Date().toISOString()}))}catch(e){}gtag('consent','update',{analytics_storage:s?'granted':'denied'});b.hidden=true}if(!window.kdConsent)b.hidden=false;b.addEventListener('click',function(e){var t=e.target.closest('[data-c]');if(t)save(t.getAttribute('data-c')==='1')});document.addEventListener('click',function(e){if(e.target.closest('[data-cookie-open]')){e.preventDefault();b.hidden=false}})})();</script>
 	<?php
 }
 add_action( 'wp_footer', 'kd_cookie_banner', 5 );
