@@ -23,22 +23,44 @@ $kd_i     = 0;
 if ( 1 === $kd_paged && $kd_main->have_posts() ) :
 	?>
 	<section class="top">
-		<?php
-		$kd_main->the_post();
-		$kd_shown[] = get_the_ID();
-		kd_card( 'lead', true );
-		?>
+		<div class="slider" id="kd-slider" aria-roledescription="carousel" aria-label="<?php esc_attr_e( 'Berita utama', 'kabardewata' ); ?>">
+			<div class="slides">
+				<?php
+				$kd_s = 0;
+				while ( $kd_main->have_posts() && $kd_s < 5 ) {
+					$kd_main->the_post();
+					$kd_shown[] = get_the_ID();
+					kd_card( 'lead', 0 === $kd_s );
+					++$kd_s;
+				}
+				?>
+			</div>
+			<?php if ( $kd_s > 1 ) : ?>
+				<button type="button" class="sl-nav sl-prev" aria-label="<?php esc_attr_e( 'Berita sebelumnya', 'kabardewata' ); ?>" hidden>‹</button>
+				<button type="button" class="sl-nav sl-next" aria-label="<?php esc_attr_e( 'Berita berikutnya', 'kabardewata' ); ?>" hidden>›</button>
+				<div class="sl-dots" aria-hidden="true">
+					<?php
+					for ( $kd_d = 0; $kd_d < $kd_s; $kd_d++ ) {
+						echo '<i' . ( 0 === $kd_d ? ' class="on"' : '' ) . '></i>';
+					}
+					?>
+				</div>
+			<?php endif; ?>
+		</div>
 		<div class="top-side">
 			<?php
 			while ( $kd_main->have_posts() && $kd_i < 4 ) {
 				$kd_main->the_post();
 				$kd_shown[] = get_the_ID();
-				kd_card( 'list', $kd_i < 2 );
+				kd_card( 'list', $kd_i < 1 );
 				++$kd_i;
 			}
 			?>
 		</div>
 	</section>
+	<?php if ( $kd_s > 1 ) : ?>
+	<script>(function(){var r=document.getElementById('kd-slider');if(!r)return;var t=r.querySelector('.slides'),n=t.children.length,d=r.querySelectorAll('.sl-dots i'),i=0,h=null,m=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;function go(k,s){i=(k+n)%n;t.scrollTo({left:t.children[i].offsetLeft-t.offsetLeft,behavior:s===false||m?'auto':'smooth'})}function mark(){var k=Math.round(t.scrollLeft/t.clientWidth);if(k!==i&&k>=0&&k<n)i=k;for(var x=0;x<d.length;x++)d[x].className=x===i?'on':''}var st;t.addEventListener('scroll',function(){clearTimeout(st);st=setTimeout(mark,80)},{passive:true});function play(){stop();if(!m)h=setInterval(function(){if(!document.hidden)go(i+1)},5500)}function stop(){if(h){clearInterval(h);h=null}}r.querySelectorAll('.sl-nav').forEach(function(b){b.hidden=false;b.addEventListener('click',function(){go(i+(b.classList.contains('sl-next')?1:-1));play()})});['pointerdown','touchstart','focusin','mouseenter'].forEach(function(e){r.addEventListener(e,stop,{passive:true})});['mouseleave','focusout','touchend'].forEach(function(e){r.addEventListener(e,play,{passive:true})});play()})();</script>
+	<?php endif; ?>
 	<?php
 	kd_viral_section();
 endif;

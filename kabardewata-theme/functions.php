@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'KD_VERSION', '1.5.0' );
+define( 'KD_VERSION', '1.6.0' );
 
 require get_template_directory() . '/inc/cleanup.php';
 require get_template_directory() . '/inc/ads.php';
@@ -181,17 +181,49 @@ function kd_image_sizes( $sizes, $size ) {
 add_filter( 'wp_calculate_image_sizes', 'kd_image_sizes', 10, 2 );
 
 /**
- * Kategori "Berita" sudah dihapus (semua isi situs adalah berita); alamat
- * lamanya diarahkan ke beranda supaya tautan lama tidak berakhir di 404.
+ * Alamat kategori yang sudah dihapus atau digabung diarahkan ke penggantinya,
+ * sebelum WordPress menebak artikel dengan slug yang mirip.
  */
-function kd_redirect_old_berita() {
+function kd_redirect_old_categories() {
 	if ( ! is_404() ) {
 		return;
 	}
+	$map  = apply_filters(
+		'kd_category_redirects',
+		array(
+			'berita'          => '/',
+			'category/berita' => '/',
+			'usaha'           => '/bisnis/',
+			'category/usaha'  => '/bisnis/',
+		)
+	);
 	$path = trim( (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '', PHP_URL_PATH ), '/' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-	if ( in_array( $path, array( 'berita', 'category/berita' ), true ) ) {
-		wp_safe_redirect( home_url( '/' ), 301 );
+	if ( isset( $map[ $path ] ) ) {
+		wp_safe_redirect( home_url( $map[ $path ] ), 301 );
 		exit;
 	}
 }
-add_action( 'template_redirect', 'kd_redirect_old_berita' );
+add_action( 'template_redirect', 'kd_redirect_old_categories', 1 );
+
+/**
+ * Judul arsip berbahasa Indonesia, apa pun bahasa situsnya:
+ * "Kategori: Ekonomi", bukan "Category: Ekonomi".
+ *
+ * @param string $prefix Awalan bawaan.
+ */
+function kd_archive_prefix( $prefix ) {
+	if ( is_category() ) {
+		return __( 'Kategori:', 'kabardewata' );
+	}
+	if ( is_tag() ) {
+		return __( 'Topik:', 'kabardewata' );
+	}
+	if ( is_author() ) {
+		return __( 'Penulis:', 'kabardewata' );
+	}
+	if ( is_date() ) {
+		return __( 'Arsip:', 'kabardewata' );
+	}
+	return $prefix;
+}
+add_filter( 'get_the_archive_title_prefix', 'kd_archive_prefix' );

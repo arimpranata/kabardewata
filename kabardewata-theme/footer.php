@@ -12,7 +12,11 @@
 	<div class="wrap" style="position:relative">
 		<a class="totop" href="#top" aria-label="<?php esc_attr_e( 'Kembali ke atas', 'kabardewata' ); ?>">↑</a>
 		<div class="ftr-brand">
-			<img src="<?php echo esc_url( get_theme_file_uri( 'assets/logo.png' ) ); ?>" width="150" height="44" alt="<?php bloginfo( 'name' ); ?>" loading="lazy">
+			<?php
+			$kd_logo = (int) get_theme_mod( 'custom_logo' );
+			$kd_src  = $kd_logo ? wp_get_attachment_image_url( $kd_logo, 'medium' ) : '';
+			?>
+			<img src="<?php echo esc_url( $kd_src ? $kd_src : get_theme_file_uri( 'assets/logo.png' ) ); ?>" width="230" height="32" alt="<?php bloginfo( 'name' ); ?>" loading="lazy">
 			<p><?php bloginfo( 'description' ); ?></p>
 		</div>
 		<nav class="ftr-cats" aria-label="<?php esc_attr_e( 'Kanal', 'kabardewata' ); ?>">

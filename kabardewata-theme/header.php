@@ -26,7 +26,7 @@
 			the_custom_logo();
 		} else {
 			printf(
-				'<a href="%s" rel="home"><img src="%s" width="250" height="74" alt="%s"></a>',
+				'<a href="%s" rel="home"><img src="%s" width="951" height="132" alt="%s"></a>',
 				esc_url( home_url( '/' ) ),
 				esc_url( get_theme_file_uri( 'assets/logo.png' ) ),
 				esc_attr( get_bloginfo( 'name' ) )
