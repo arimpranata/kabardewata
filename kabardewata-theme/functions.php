@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'KD_VERSION', '1.4.0' );
+define( 'KD_VERSION', '1.4.1' );
 
 require get_template_directory() . '/inc/cleanup.php';
 require get_template_directory() . '/inc/ads.php';
@@ -178,3 +178,19 @@ function kd_image_sizes( $sizes, $size ) {
 	return $sizes;
 }
 add_filter( 'wp_calculate_image_sizes', 'kd_image_sizes', 10, 2 );
+
+/**
+ * Kategori "Berita" sudah dihapus (semua isi situs adalah berita); alamat
+ * lamanya diarahkan ke beranda supaya tautan lama tidak berakhir di 404.
+ */
+function kd_redirect_old_berita() {
+	if ( ! is_404() ) {
+		return;
+	}
+	$path = trim( (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '', PHP_URL_PATH ), '/' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+	if ( in_array( $path, array( 'berita', 'category/berita' ), true ) ) {
+		wp_safe_redirect( home_url( '/' ), 301 );
+		exit;
+	}
+}
+add_action( 'template_redirect', 'kd_redirect_old_berita' );

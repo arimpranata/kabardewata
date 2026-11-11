@@ -3,7 +3,7 @@ Theme Name: Kabardewata
 Theme URI: https://kabardewata.com/
 Author: Kabardewata
 Description: Tema berita enerjik yang sangat ringan untuk mobile: tanpa jQuery, tanpa font eksternal, animasi murni CSS, section Viral, CSS inline satu berkas kecil, slot iklan AdSense dengan ruang yang sudah dipesan, serta pemberitahuan dan persetujuan data pribadi (UU PDP).
-Version: 1.4.0
+Version: 1.4.1
 Requires at least: 6.3
 Requires PHP: 7.4
 License: GPL-2.0-or-later
@@ -101,7 +101,7 @@ button, input, textarea { font: inherit; color: inherit; }
 .tick-run a:hover { color: var(--pop); }
 
 /* ---------- Umum ---------- */
-main { padding-top: 14px; padding-bottom: 32px; min-height: 60vh; }
+main.wrap { padding-top: 14px; padding-bottom: 72px; min-height: 60vh; }
 .sec-title { display: flex; align-items: center; gap: 10px; font-size: 21px; line-height: 1.2; font-weight: 900; letter-spacing: -.02em; margin: 0 0 14px; }
 .sec-title::before { content: ""; flex: none; width: 10px; height: 24px; border-radius: 99px; background: var(--hot); transform-origin: 50% 100%; animation: bar 1.6s ease-in-out infinite; }
 .sec-title .btn { margin-left: auto; }
@@ -205,7 +205,7 @@ a:hover h3 { background-size: 100% 38%; }
 .adv-top .adv-cta { background: #ffd166; color: #101012; }
 
 /* Melayang kiri/kanan. Di layar sempit: dua kartu di atas footer. */
-.rails { display: grid; gap: 14px; max-width: 1120px; margin: 0 auto 28px; padding: 0 14px; }
+.rails { display: grid; gap: 14px; max-width: 1120px; margin: 0 auto 64px; padding: 0 14px; }
 .rail { position: relative; }
 .rail:has(.rail-x:checked) { display: none; }
 .rail-x { position: absolute; opacity: 0; width: 1px; height: 1px; }
@@ -292,7 +292,7 @@ a:hover h3 { background-size: 100% 38%; }
 .share .s-facebook { background: #1865d2; }
 .share .s-telegram { background: #1c7fb8; }
 .page-narrow { max-width: 720px; margin: 0 auto; }
-.page-builder { margin: -14px -14px -32px; }
+.page-builder { margin: -14px -14px -72px; }
 .page-builder > .entry { margin: 0; }
 
 /* ---------- Arsip, pager, 404 ---------- */
@@ -435,7 +435,8 @@ a:hover h3 { background-size: 100% 38%; }
 	.hdr-in { height: 62px; }
 	.logo img { height: 36px; }
 	.strip .wrap { padding: 10px 20px; }
-	main { padding-top: 22px; }
+	main.wrap { padding-top: 22px; padding-bottom: 96px; }
+	.page-builder { margin-bottom: -96px; }
 	.top { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 24px; }
 	.top .lead, .top .lead a, .top .lead .img { height: 100%; }
 	.top .lead .img { aspect-ratio: auto; min-height: 380px; }
