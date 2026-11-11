@@ -80,7 +80,17 @@ function kd_primary_cat( $post_id = null ) {
 		}
 	}
 	$cats = get_the_category( $post_id );
-	return $cats ? $cats[0] : null;
+	if ( ! $cats ) {
+		return null;
+	}
+	// "Berita" adalah payung umum; tampilkan kanal yang lebih spesifik bila ada.
+	$generic = apply_filters( 'kd_generic_categories', array( 'berita', 'lainnya', 'uncategorized' ) );
+	foreach ( $cats as $cat ) {
+		if ( ! in_array( $cat->slug, $generic, true ) ) {
+			return $cat;
+		}
+	}
+	return $cats[0];
 }
 
 /**

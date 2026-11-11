@@ -3,7 +3,7 @@ Theme Name: Kabardewata
 Theme URI: https://kabardewata.com/
 Author: Kabardewata
 Description: Tema berita enerjik yang sangat ringan untuk mobile: tanpa jQuery, tanpa font eksternal, animasi murni CSS, section Viral, CSS inline satu berkas kecil, slot iklan AdSense dengan ruang yang sudah dipesan, serta pemberitahuan dan persetujuan data pribadi (UU PDP).
-Version: 1.1.1
+Version: 1.2.0
 Requires at least: 6.3
 Requires PHP: 7.4
 License: GPL-2.0-or-later
@@ -78,6 +78,12 @@ button, input, textarea { font: inherit; color: inherit; }
 
 .search { display: flex; max-width: 640px; margin: 0 auto; gap: 10px; }
 .search input { flex: 1; min-width: 0; height: 44px; padding: 0 16px; border: 2px solid var(--ink); border-radius: 99px; background: #fff; }
+
+/* ---------- Pencarian besar ---------- */
+.sbar { background: var(--soft); border-bottom: 1px solid var(--line); padding: 12px 0; }
+.sbar .search { max-width: none; }
+.sbar .search input { height: 54px; font-size: 17px; padding: 0 20px; box-shadow: 3px 3px 0 var(--ink); }
+.sbar .search button { min-height: 54px; padding: 0 26px; font-size: 16px; }
 
 /* ---------- Strip kanal ---------- */
 .strip { background: #fff; border-bottom: 1px solid var(--line); }
@@ -357,6 +363,9 @@ a:hover h3 { background-size: 100% 38%; }
 	.hdr-in { height: 62px; }
 	.logo img { height: 36px; }
 	.strip .wrap { padding: 10px 20px; }
+	.sbar { padding: 16px 0; }
+	.sbar .search input { height: 60px; font-size: 19px; }
+	.sbar .search button { min-height: 60px; font-size: 17px; }
 	main { padding-top: 22px; }
 	.top { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 24px; }
 	.top .lead, .top .lead a, .top .lead .img { height: 100%; }
@@ -383,5 +392,5 @@ a:hover h3 { background-size: 100% 38%; }
 }
 
 @media print {
-	.hdr, .strip, .tick, .viral, .ad, .side, .share, .ftr, .block, .comments, .cookie, .progress { display: none; }
+	.hdr, .sbar, .strip, .tick, .viral, .ad, .side, .share, .ftr, .block, .comments, .cookie, .progress { display: none; }
 }
