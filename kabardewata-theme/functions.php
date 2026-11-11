@@ -9,11 +9,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'KD_VERSION', '1.4.1' );
+define( 'KD_VERSION', '1.5.0' );
 
 require get_template_directory() . '/inc/cleanup.php';
 require get_template_directory() . '/inc/ads.php';
 require get_template_directory() . '/inc/views.php';
+require get_template_directory() . '/inc/podcasts.php';
 require get_template_directory() . '/inc/privacy.php';
 require get_template_directory() . '/inc/customizer.php';
 require get_template_directory() . '/inc/template-tags.php';

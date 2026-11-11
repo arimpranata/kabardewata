@@ -1,0 +1,268 @@
+<?php
+/**
+ * Halaman Podcast: enam video podcast YouTube yang sedang ramai, diganti
+ * setiap hari.
+ *
+ * Sumbernya feed publik tiap kanal (tanpa API key). Dari episode sepuluh
+ * hari terakhir, dipilih enam dengan laju tontonan tertinggi (jumlah
+ * tontonan dibagi umur video), paling banyak dua per kanal; YouTube Shorts
+ * dilewati. Gambar sampul disalin ke server sendiri, sehingga pengunjung
+ * baru terhubung ke YouTube saat menekan putar.
+ *
+ * @package Kabardewata
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+define( 'KD_PODCASTS_OPTION', 'kd_podcasts' );
+define( 'KD_PODCASTS_COUNT', 6 );
+
+/**
+ * Kanal bawaan (ID kanal YouTube | nama).
+ */
+function kd_podcast_default_channels() {
+	return "UCYk4LJI0Pr6RBDWowMm-KUw | Deddy Corbuzier\n"
+		. "UCapUP1gKtGuhEkyaaHwxlpw | Curhat Bang Denny Sumargo\n"
+		. "UC0rzsIrAxF4kCsALP6J2EsA | Raditya Dika\n"
+		. "UC1L5t_qRObt_njnkihXXIUA | VINDES\n"
+		. "UC4V-NrmzhDFbrxw5UlL5opw | Gita Wirjawan\n"
+		. "UC5kyULWIngxMEeXsivTydLQ | Helmy Yahya Bicara\n"
+		. "UCpHsdx-LjZ2FC1xcdFzU6vg | Akbar Faizal Uncensored\n"
+		. "UCljtbFceIltyTPrbaFlXEeg | Total Politik\n"
+		. "UChsocc74PE5fUr5A1yaXlNw | Thinking About It\n"
+		. "UCApnYWHihjy-ttzYe4oUs-Q | Malaka Project\n"
+		. 'UCo8h2TY_uBkAVUIc14m_KCA | Najwa Shihab';
+}
+
+/**
+ * Daftar kanal dari Sesuaikan: array ID => nama.
+ */
+function kd_podcast_channels() {
+	$raw = trim( (string) get_theme_mod( 'kd_podcast_channels', '' ) );
+	$raw = $raw ? $raw : kd_podcast_default_channels();
+	$out = array();
+	foreach ( preg_split( '/\r\n|\r|\n/', $raw ) as $line ) {
+		$parts = array_map( 'trim', explode( '|', $line, 2 ) );
+		if ( preg_match( '/^UC[A-Za-z0-9_-]{22}$/', $parts[0] ) ) {
+			$out[ $parts[0] ] = isset( $parts[1] ) ? $parts[1] : '';
+		}
+	}
+	return array_slice( $out, 0, 30, true );
+}
+
+/**
+ * Slug halaman podcast.
+ */
+function kd_podcast_slug() {
+	return apply_filters( 'kd_podcast_slug', 'podcasts' );
+}
+
+/**
+ * Ambil episode terbaru satu kanal dari feed publiknya.
+ *
+ * @param string $channel_id ID kanal.
+ * @param string $name       Nama kanal (cadangan).
+ * @return array[]
+ */
+function kd_podcast_fetch_channel( $channel_id, $name ) {
+	$res = wp_remote_get(
+		'https://www.youtube.com/feeds/videos.xml?channel_id=' . rawurlencode( $channel_id ),
+		array(
+			'timeout'    => 8,
+			'user-agent' => 'Mozilla/5.0 (compatible; WordPress feed reader)',
+		)
+	);
+	if ( is_wp_error( $res ) || 200 !== wp_remote_retrieve_response_code( $res ) ) {
+		return array();
+	}
+	$xml = wp_remote_retrieve_body( $res );
+	if ( preg_match( '#<author>\s*<name>(.*?)</name>#s', $xml, $m ) && ! $name ) {
+		$name = html_entity_decode( $m[1], ENT_QUOTES, 'UTF-8' );
+	}
+
+	$items = array();
+	foreach ( array_slice( explode( '<entry>', $xml ), 1 ) as $entry ) {
+		if ( ! preg_match( '#<yt:videoId>([A-Za-z0-9_-]{11})</yt:videoId>#', $entry, $id ) ) {
+			continue;
+		}
+		// Lewati YouTube Shorts.
+		if ( false !== strpos( $entry, '/shorts/' ) || false !== stripos( $entry, '#shorts' ) ) {
+			continue;
+		}
+		preg_match( '#<title>(.*?)</title>#s', $entry, $title );
+		preg_match( '#<published>(.*?)</published>#', $entry, $pub );
+		preg_match( '#views="(\d+)"#', $entry, $views );
+		$time = isset( $pub[1] ) ? strtotime( $pub[1] ) : 0;
+		if ( ! $time || empty( $title[1] ) ) {
+			continue;
+		}
+		$items[] = array(
+			'id'        => $id[1],
+			'title'     => sanitize_text_field( html_entity_decode( $title[1], ENT_QUOTES, 'UTF-8' ) ),
+			'channel'   => sanitize_text_field( $name ),
+			'published' => $time,
+			'views'     => isset( $views[1] ) ? (int) $views[1] : 0,
+		);
+	}
+	return $items;
+}
+
+/**
+ * Salin gambar sampul ke server sendiri.
+ *
+ * @param string $video_id ID video.
+ * @return string URL lokal, atau string kosong bila gagal.
+ */
+function kd_podcast_thumb( $video_id ) {
+	$up  = wp_upload_dir();
+	$dir = trailingslashit( $up['basedir'] ) . 'kd-podcasts';
+	if ( ! wp_mkdir_p( $dir ) ) {
+		return '';
+	}
+	$file = $dir . '/' . $video_id . '.jpg';
+	if ( ! file_exists( $file ) ) {
+		$body = '';
+		foreach ( array( 'hq720', 'mqdefault' ) as $size ) {
+			$res = wp_remote_get( "https://i.ytimg.com/vi/{$video_id}/{$size}.jpg", array( 'timeout' => 8 ) );
+			if ( ! is_wp_error( $res ) && 200 === wp_remote_retrieve_response_code( $res ) && strlen( wp_remote_retrieve_body( $res ) ) > 2000 ) {
+				$body = wp_remote_retrieve_body( $res );
+				break;
+			}
+		}
+		if ( ! $body || false === file_put_contents( $file, $body ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions
+			return '';
+		}
+		$editor = wp_get_image_editor( $file );
+		if ( ! is_wp_error( $editor ) ) {
+			$editor->resize( 640, 360, true );
+			$editor->set_quality( 78 );
+			$editor->save( $file );
+		}
+	}
+	return trailingslashit( $up['baseurl'] ) . 'kd-podcasts/' . $video_id . '.jpg';
+}
+
+/**
+ * Susun ulang daftar hari ini.
+ *
+ * @return array Data tersimpan.
+ */
+function kd_podcasts_refresh() {
+	$all = array();
+	foreach ( kd_podcast_channels() as $id => $name ) {
+		$all = array_merge( $all, kd_podcast_fetch_channel( $id, $name ) );
+	}
+
+	$old = get_option( KD_PODCASTS_OPTION, array() );
+	if ( ! $all ) {
+		// YouTube tidak terjangkau: pertahankan daftar lama dan coba lagi nanti.
+		return is_array( $old ) ? $old : array();
+	}
+
+	$now    = time();
+	$recent = array();
+	foreach ( $all as $v ) {
+		$age = $now - $v['published'];
+		if ( $age > 10 * DAY_IN_SECONDS ) {
+			continue;
+		}
+		$v['score'] = $v['views'] / max( 6, $age / HOUR_IN_SECONDS );
+		$recent[]   = $v;
+	}
+	if ( count( $recent ) < KD_PODCASTS_COUNT ) {
+		// Minggu sepi: pakai episode terbaru apa pun.
+		foreach ( $all as $v ) {
+			$v['score'] = $v['views'] / max( 6, ( $now - $v['published'] ) / HOUR_IN_SECONDS );
+			$recent[]   = $v;
+		}
+	}
+	usort(
+		$recent,
+		function ( $a, $b ) {
+			return $b['score'] <=> $a['score'];
+		}
+	);
+
+	$picked  = array();
+	$per     = array();
+	$seen    = array();
+	foreach ( $recent as $v ) {
+		$c = $v['channel'];
+		if ( isset( $seen[ $v['id'] ] ) || ( isset( $per[ $c ] ) && $per[ $c ] >= 2 ) ) {
+			continue;
+		}
+		$thumb = kd_podcast_thumb( $v['id'] );
+		if ( ! $thumb ) {
+			continue;
+		}
+		unset( $v['score'] );
+		$v['thumb']       = $thumb;
+		$picked[]         = $v;
+		$seen[ $v['id'] ] = 1;
+		$per[ $c ]        = isset( $per[ $c ] ) ? $per[ $c ] + 1 : 1;
+		if ( count( $picked ) >= KD_PODCASTS_COUNT ) {
+			break;
+		}
+	}
+	if ( ! $picked ) {
+		return is_array( $old ) ? $old : array();
+	}
+
+	$data = array(
+		'date'  => wp_date( 'Y-m-d' ),
+		'time'  => $now,
+		'items' => $picked,
+	);
+	update_option( KD_PODCASTS_OPTION, $data, false );
+
+	// Buang sampul lama.
+	$up = wp_upload_dir();
+	foreach ( (array) glob( trailingslashit( $up['basedir'] ) . 'kd-podcasts/*.jpg' ) as $f ) {
+		if ( ! isset( $seen[ basename( $f, '.jpg' ) ] ) ) {
+			wp_delete_file( $f );
+		}
+	}
+
+	// Segarkan cache halaman podcast.
+	$page = get_page_by_path( kd_podcast_slug() );
+	if ( $page ) {
+		clean_post_cache( $page->ID );
+		do_action( 'litespeed_purge_post', $page->ID );
+	}
+	return $data;
+}
+add_action( 'kd_podcasts_daily', 'kd_podcasts_refresh' );
+
+/**
+ * Jadwal harian.
+ */
+function kd_podcasts_schedule() {
+	if ( ! wp_next_scheduled( 'kd_podcasts_daily' ) ) {
+		wp_schedule_event( time() + 60, 'daily', 'kd_podcasts_daily' );
+	}
+}
+add_action( 'init', 'kd_podcasts_schedule' );
+
+/**
+ * Lepas jadwal saat tema diganti.
+ */
+function kd_podcasts_unschedule() {
+	wp_clear_scheduled_hook( 'kd_podcasts_daily' );
+}
+add_action( 'switch_theme', 'kd_podcasts_unschedule' );
+
+/**
+ * Daftar untuk ditampilkan. Bila belum ada atau sudah lebih dari sehari
+ * (mis. cron tidak jalan), disusun saat itu juga.
+ */
+function kd_podcasts() {
+	$data  = get_option( KD_PODCASTS_OPTION, array() );
+	$stale = empty( $data['items'] ) || empty( $data['time'] ) || ( time() - (int) $data['time'] ) > 26 * HOUR_IN_SECONDS;
+	if ( $stale && ! get_transient( 'kd_podcasts_lock' ) ) {
+		set_transient( 'kd_podcasts_lock', 1, 10 * MINUTE_IN_SECONDS );
+		$data = kd_podcasts_refresh();
+	}
+	return is_array( $data ) && ! empty( $data['items'] ) ? $data : array();
+}

@@ -471,3 +471,14 @@ function kd_viral_section() {
 	wp_reset_postdata();
 	echo '</div></section>';
 }
+
+/**
+ * Tanggal berbahasa Indonesia dari cap waktu Unix.
+ *
+ * @param int $ts Cap waktu.
+ */
+function kd_date_from_ts( $ts ) {
+	$months = array( 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember' );
+	$d      = ( new DateTimeImmutable( '@' . (int) $ts ) )->setTimezone( wp_timezone() );
+	return $d->format( 'j' ) . ' ' . $months[ (int) $d->format( 'n' ) - 1 ] . ' ' . $d->format( 'Y' );
+}

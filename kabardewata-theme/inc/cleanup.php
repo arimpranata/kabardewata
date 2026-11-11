@@ -41,6 +41,10 @@ function kd_is_builder_view() {
 	if ( is_front_page() || ! is_singular() ) {
 		return false;
 	}
+	// Halaman Podcast dirender tema, apa pun isi page builder-nya.
+	if ( function_exists( 'kd_podcast_slug' ) && is_page( kd_podcast_slug() ) ) {
+		return false;
+	}
 	if ( is_singular( 'elementor_library' ) ) {
 		return true;
 	}

@@ -237,6 +237,32 @@ function kd_customize( $c ) {
 		)
 	);
 
+	// --- Podcast ---------------------------------------------------------
+	$c->add_section(
+		'kd_podcast',
+		array(
+			'title'       => __( 'Kabardewata: Podcast', 'kabardewata' ),
+			'description' => __( 'Halaman berslug "podcasts" menampilkan enam episode yang paling ramai dari kanal di bawah ini, diganti setiap hari.', 'kabardewata' ),
+			'priority'    => 31,
+		)
+	);
+	$c->add_setting(
+		'kd_podcast_channels',
+		array(
+			'default'           => kd_podcast_default_channels(),
+			'sanitize_callback' => 'sanitize_textarea_field',
+		)
+	);
+	$c->add_control(
+		'kd_podcast_channels',
+		array(
+			'label'       => __( 'Kanal YouTube', 'kabardewata' ),
+			'description' => __( 'Satu kanal per baris: ID kanal (diawali UC), lalu tanda | dan nama kanal.', 'kabardewata' ),
+			'section'     => 'kd_podcast',
+			'type'        => 'textarea',
+		)
+	);
+
 	// --- Data pribadi -----------------------------------------------------
 	$c->add_section(
 		'kd_pdp',

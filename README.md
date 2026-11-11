@@ -48,6 +48,15 @@ Atur di **Tampilan → Sesuaikan → Kabardewata: Pembaca & Viral**.
 - Artikel otomatis masuk kategori **Viral** saat pembacanya mencapai 500 (bisa diubah). Kategori lain tidak disentuh.
 - Angka di kartu mengikuti cache halaman, jadi bisa tertinggal sampai cache diperbarui.
 
+## Halaman Podcast
+
+Halaman berslug `podcasts` menampilkan enam episode podcast Indonesia yang paling ramai di YouTube, diganti setiap hari.
+
+- Sumbernya feed publik tiap kanal (tanpa API key); daftar kanal diatur di **Sesuaikan → Kabardewata: Podcast**.
+- Dari episode sepuluh hari terakhir dipilih enam dengan laju tontonan tertinggi, paling banyak dua per kanal; YouTube Shorts dilewati.
+- Gambar sampul disalin ke `uploads/kd-podcasts/`, dan video baru dimuat dari `youtube-nocookie.com` saat pengunjung menekan putar.
+- Pembaruan berjalan lewat WP-Cron harian; bila cron tidak jalan, daftar disusun ulang saat halaman dibuka setelah lebih dari 26 jam.
+
 ## Data pribadi (UU 27/2022 tentang PDP)
 
 Atur di **Tampilan → Sesuaikan → Kabardewata: Data Pribadi (UU PDP)**.
