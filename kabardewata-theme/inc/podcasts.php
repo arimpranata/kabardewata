@@ -266,3 +266,68 @@ function kd_podcasts() {
 	}
 	return is_array( $data ) && ! empty( $data['items'] ) ? $data : array();
 }
+
+/**
+ * Kartu video podcast.
+ *
+ * @param array[] $items Daftar video.
+ * @param int     $eager Jumlah sampul yang dimuat segera.
+ * @param string  $tag   Tag judul (h2 di halaman Podcast, h3 di beranda).
+ */
+function kd_podcast_cards( $items, $eager = 0, $tag = 'h2' ) {
+	foreach ( $items as $i => $v ) {
+		printf(
+			'<article class="pod"><a class="pod-play" href="%1$s" data-yt="%2$s" target="_blank" rel="noopener" aria-label="%3$s"><img src="%4$s" width="640" height="360" alt="" loading="%5$s" decoding="async"><span class="pod-num" aria-hidden="true">%6$d</span><span class="pod-btn" aria-hidden="true"></span></a><%7$s>%8$s</%7$s><p class="meta"><b>%9$s</b><span>%10$s</span>%11$s</p></article>',
+			esc_url( 'https://www.youtube.com/watch?v=' . $v['id'] ),
+			esc_attr( $v['id'] ),
+			/* translators: %s: judul video */
+			esc_attr( sprintf( __( 'Putar: %s', 'kabardewata' ), $v['title'] ) ),
+			esc_url( $v['thumb'] ),
+			$i < $eager ? 'eager' : 'lazy',
+			(int) $i + 1,
+			'h3' === $tag ? 'h3' : 'h2',
+			esc_html( $v['title'] ),
+			esc_html( $v['channel'] ),
+			esc_html( kd_date_from_ts( (int) $v['published'] ) ),
+			/* translators: %s: jumlah tontonan */
+			empty( $v['views'] ) ? '' : '<span>' . esc_html( sprintf( __( '%s ditonton', 'kabardewata' ), kd_views_short( (int) $v['views'] ) ) ) . '</span>'
+		);
+	}
+}
+
+/**
+ * Skrip pemutar: video baru dimuat dari YouTube saat sampulnya ditekan.
+ * Dicetak sekali per halaman.
+ */
+function kd_podcast_player_script() {
+	static $done = false;
+	if ( $done ) {
+		return;
+	}
+	$done = true;
+	?>
+<script>document.addEventListener('click',function(e){var a=e.target.closest('.pod-play[data-yt]');if(!a)return;e.preventDefault();var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+a.getAttribute('data-yt')+'?autoplay=1&rel=0';f.title=a.getAttribute('aria-label');f.allow='accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.className='pod-frame';a.replaceWith(f)});</script>
+	<?php
+}
+
+/**
+ * Section "Podcast Trending" di beranda, di bawah Berita Terbaru.
+ */
+function kd_podcast_home_section() {
+	if ( ! get_theme_mod( 'kd_podcast_home', true ) ) {
+		return;
+	}
+	$data = kd_podcasts();
+	if ( ! $data ) {
+		return;
+	}
+	$page = get_page_by_path( kd_podcast_slug() );
+	echo '<section class="block pods-home"><h2 class="sec-title"><span><span aria-hidden="true">🎧</span> ' . esc_html__( 'Podcast Trending', 'kabardewata' ) . '</span>';
+	if ( $page && 'publish' === $page->post_status ) {
+		echo '<a class="btn btn-ghost btn-sm" href="' . esc_url( get_permalink( $page ) ) . '">' . esc_html__( 'Semua', 'kabardewata' ) . ' <i>→</i></a>';
+	}
+	echo '</h2><div class="pod-grid pod-home">';
+	kd_podcast_cards( $data['items'], 0, 'h3' );
+	echo '</div><p class="pods-note">' . esc_html__( 'Video diputar dari YouTube; peramban Anda baru terhubung ke YouTube saat menekan putar.', 'kabardewata' ) . '</p></section>';
+	kd_podcast_player_script();
+}

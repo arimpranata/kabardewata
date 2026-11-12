@@ -95,6 +95,11 @@ endif;
 			</div>
 			<?php kd_pagination( $kd_main, $kd_paged ); ?>
 		</section>
+		<?php
+		if ( 1 === $kd_paged ) {
+			kd_podcast_home_section();
+		}
+		?>
 	</div>
 	<?php kd_sidebar( $kd_shown ); ?>
 </div>

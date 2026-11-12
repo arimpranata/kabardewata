@@ -263,6 +263,22 @@ function kd_customize( $c ) {
 		)
 	);
 
+	$c->add_setting(
+		'kd_podcast_home',
+		array(
+			'default'           => true,
+			'sanitize_callback' => 'kd_sanitize_bool',
+		)
+	);
+	$c->add_control(
+		'kd_podcast_home',
+		array(
+			'label'   => __( 'Tampilkan Podcast Trending di beranda', 'kabardewata' ),
+			'section' => 'kd_podcast',
+			'type'    => 'checkbox',
+		)
+	);
+
 	// --- Data pribadi -----------------------------------------------------
 	$c->add_section(
 		'kd_pdp',

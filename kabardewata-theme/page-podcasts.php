@@ -26,26 +26,10 @@ $kd_pod = kd_podcasts();
 
 	<?php if ( $kd_pod ) : ?>
 		<div class="pod-grid">
-			<?php foreach ( $kd_pod['items'] as $kd_i => $kd_v ) : ?>
-				<article class="pod">
-					<a class="pod-play" href="<?php echo esc_url( 'https://www.youtube.com/watch?v=' . $kd_v['id'] ); ?>" data-yt="<?php echo esc_attr( $kd_v['id'] ); ?>" target="_blank" rel="noopener" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: judul video */ __( 'Putar: %s', 'kabardewata' ), $kd_v['title'] ) ); ?>">
-						<img src="<?php echo esc_url( $kd_v['thumb'] ); ?>" width="640" height="360" alt="" loading="<?php echo $kd_i < 2 ? 'eager' : 'lazy'; ?>" decoding="async">
-						<span class="pod-num" aria-hidden="true"><?php echo (int) $kd_i + 1; ?></span>
-						<span class="pod-btn" aria-hidden="true"></span>
-					</a>
-					<h2><?php echo esc_html( $kd_v['title'] ); ?></h2>
-					<p class="meta">
-						<b><?php echo esc_html( $kd_v['channel'] ); ?></b>
-						<span><?php echo esc_html( kd_date_from_ts( (int) $kd_v['published'] ) ); ?></span>
-						<?php if ( ! empty( $kd_v['views'] ) ) : ?>
-							<span><?php /* translators: %s: jumlah tontonan */ echo esc_html( sprintf( __( '%s ditonton', 'kabardewata' ), kd_views_short( (int) $kd_v['views'] ) ) ); ?></span>
-						<?php endif; ?>
-					</p>
-				</article>
-			<?php endforeach; ?>
+			<?php kd_podcast_cards( $kd_pod['items'], 2 ); ?>
 		</div>
 		<p class="pods-note"><?php esc_html_e( 'Video diputar langsung dari YouTube. Saat Anda menekan putar, peramban Anda terhubung ke YouTube (Google) dan kebijakan privasi mereka berlaku.', 'kabardewata' ); ?></p>
-		<script>document.addEventListener('click',function(e){var a=e.target.closest('.pod-play[data-yt]');if(!a)return;e.preventDefault();var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+a.getAttribute('data-yt')+'?autoplay=1&rel=0';f.title=a.getAttribute('aria-label');f.allow='accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.className='pod-frame';a.replaceWith(f)});</script>
+		<?php kd_podcast_player_script(); ?>
 	<?php else : ?>
 		<p class="empty"><?php esc_html_e( 'Daftar podcast hari ini belum tersedia. Silakan coba lagi nanti.', 'kabardewata' ); ?></p>
 	<?php endif; ?>

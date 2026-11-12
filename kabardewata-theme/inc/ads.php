@@ -153,6 +153,8 @@ function kd_block_adsense() {
 		add_filter( 'googlesitekit_adsense_tag_amp_blocked', '__return_true' );
 		add_filter( 'script_loader_tag', 'kd_strip_adsense_tag', 20, 3 );
 		add_action( 'template_redirect', 'kd_adsense_buffer', 1 );
+		add_filter( 'wp_script_attributes', 'kd_strip_adsense_attr', 99 );
+		add_filter( 'wp_resource_hints', 'kd_strip_adsense_hint', 99 );
 	}
 }
 add_action( 'after_setup_theme', 'kd_block_adsense' );
@@ -184,4 +186,32 @@ function kd_adsense_buffer() {
 			return null === $clean ? $html : $clean;
 		}
 	);
+}
+
+/**
+ * Site Kit mencetak tag AdSense lewat wp_print_script_tag(); kosongkan
+ * sumbernya di sana juga, sebagai lapis kedua selain penyaring halaman.
+ *
+ * @param array $attr Atribut tag skrip.
+ */
+function kd_strip_adsense_attr( $attr ) {
+	if ( ! empty( $attr['src'] ) && false !== strpos( $attr['src'], 'pagead2.googlesyndication.com' ) ) {
+		return array( 'type' => 'text/plain' );
+	}
+	return $attr;
+}
+
+/**
+ * Buang petunjuk koneksi awal ke server AdSense.
+ *
+ * @param array $urls URL petunjuk.
+ */
+function kd_strip_adsense_hint( $urls ) {
+	foreach ( $urls as $k => $u ) {
+		$href = is_array( $u ) ? ( isset( $u['href'] ) ? $u['href'] : '' ) : $u;
+		if ( false !== strpos( (string) $href, 'googlesyndication.com' ) ) {
+			unset( $urls[ $k ] );
+		}
+	}
+	return $urls;
 }
