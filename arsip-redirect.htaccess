@@ -1,0 +1,7 @@
+# Tempel di bagian PALING ATAS file /arsip/.htaccess di server (sebelum aturan CouchCMS).
+# Mengalihkan artikel arsip lama ke artikel yang sama di domain utama, berdasarkan slug.
+# Gambar di /arsip/uploads/ TIDAK ikut dialihkan, jadi foto artikel tetap tampil.
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule ^(?:berita|headlines)/(?:[^/]+/)*([a-z0-9_-]+)\.html$ https://kabardewata.com/?name=$1 [R=301,L,QSD]
+</IfModule>

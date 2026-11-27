@@ -9,7 +9,7 @@
 <html <?php language_attributes(); ?>>
 <head>
 <meta charset="<?php bloginfo( 'charset' ); ?>">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <?php wp_head(); ?>
 </head>
 <body id="top" <?php body_class(); ?>>
@@ -20,13 +20,14 @@
 <header class="hdr">
 	<div class="wrap hdr-in">
 		<?php
-		$kd_tag = is_front_page() && ! is_paged() ? 'h1' : 'div';
+		// H1 beranda kini berupa teks "Berita Bali Terkini" di front-page.php.
+		$kd_tag = 'div';
 		echo '<' . $kd_tag . ' class="logo">'; // phpcs:ignore WordPress.Security.EscapeOutput
 		if ( has_custom_logo() ) {
 			the_custom_logo();
 		} else {
 			printf(
-				'<a href="%s" rel="home"><img src="%s" width="951" height="132" alt="%s"></a>',
+				'<a href="%s" rel="home"><img src="%s" width="872" height="132" alt="%s"></a>',
 				esc_url( home_url( '/' ) ),
 				esc_url( get_theme_file_uri( 'assets/logo.png' ) ),
 				esc_attr( get_bloginfo( 'name' ) )

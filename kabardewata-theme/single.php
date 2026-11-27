@@ -22,7 +22,10 @@ $kd_id = get_the_ID();
 			</div>
 		</header>
 
-		<?php if ( has_post_thumbnail() ) : ?>
+		<?php $kd_ext = has_post_thumbnail() ? '' : kd_arsip_img(); ?>
+		<?php if ( $kd_ext ) : ?>
+			<figure class="hero"><?php echo kd_arsip_img_tag( $kd_ext, true, get_the_title() ); // phpcs:ignore ?></figure>
+		<?php elseif ( has_post_thumbnail() ) : ?>
 			<figure class="hero">
 				<?php
 				the_post_thumbnail(
@@ -72,7 +75,7 @@ $kd_id = get_the_ID();
 			?>
 			<section class="block">
 				<h2 class="sec-title"><?php esc_html_e( 'Berita Terkait', 'kabardewata' ); ?></h2>
-				<div class="grid grid-3">
+				<div class="grid grid-3 swipe">
 					<?php
 					while ( $kd_q->have_posts() ) {
 						$kd_q->the_post();

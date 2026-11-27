@@ -9,15 +9,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'KD_VERSION', '1.7.0' );
+define( 'KD_VERSION', '2.6.0' );
 
 require get_template_directory() . '/inc/cleanup.php';
 require get_template_directory() . '/inc/ads.php';
 require get_template_directory() . '/inc/views.php';
 require get_template_directory() . '/inc/podcasts.php';
+require get_template_directory() . '/inc/arsip.php';
 require get_template_directory() . '/inc/privacy.php';
 require get_template_directory() . '/inc/customizer.php';
 require get_template_directory() . '/inc/template-tags.php';
+require get_template_directory() . '/inc/seo.php';
+require get_template_directory() . '/inc/mobile.php';
+require get_template_directory() . '/inc/updater.php';
 
 /**
  * Dukungan tema, menu, dan sidebar.
@@ -106,6 +110,12 @@ function kd_inline_css() {
 	$pop = sanitize_hex_color( get_theme_mod( 'kd_color_pop' ) );
 	if ( $pop ) {
 		$css .= ':root{--pop:' . $pop . '}';
+	}
+
+	$logo_w = (int) get_theme_mod( 'kd_logo_mobile', 0 );
+	if ( $logo_w ) {
+		$logo_w = min( 100, max( 30, $logo_w ) );
+		$css   .= '@media (max-width:959px){.hdr-in{height:auto;padding-top:10px;padding-bottom:10px}.logo{flex:0 0 min(' . $logo_w . 'vw,100%);max-width:min(' . $logo_w . 'vw,100%);text-align:center}.logo a{display:block}.logo img{width:100%;height:auto;margin:0 auto}}';
 	}
 
 	echo '<style id="kd-css">' . $css . "</style>\n"; // phpcs:ignore WordPress.Security.EscapeOutput
@@ -227,3 +237,36 @@ function kd_archive_prefix( $prefix ) {
 	return $prefix;
 }
 add_filter( 'get_the_archive_title_prefix', 'kd_archive_prefix' );
+
+/**
+ * Favicon bawaan tema, dipakai bila Ikon Situs belum diatur di
+ * Tampilan → Sesuaikan → Identitas Situs.
+ */
+function kd_default_favicon() {
+	if ( has_site_icon() ) {
+		return;
+	}
+	printf(
+		'<link rel="icon" href="%1$s" sizes="any">' . "\n" . '<link rel="icon" href="%2$s" type="image/png" sizes="512x512">' . "\n" . '<link rel="apple-touch-icon" href="%3$s">' . "\n",
+		esc_url( get_theme_file_uri( 'assets/favicon.ico' ) ),
+		esc_url( get_theme_file_uri( 'assets/icon-512.png' ) ),
+		esc_url( get_theme_file_uri( 'assets/apple-touch-icon.png' ) )
+	);
+}
+add_action( 'wp_head', 'kd_default_favicon', 2 );
+
+/**
+ * Halaman publik ditandai berbahasa Indonesia (lang="id-ID", og:locale
+ * id_ID, inLanguage di schema), walaupun bahasa dasbor WordPress masih
+ * Inggris. Bila Bahasa Situs di Pengaturan → Umum sudah Indonesia, filter
+ * ini tidak mengubah apa pun.
+ *
+ * @param string $locale Locale aktif.
+ */
+function kd_front_locale( $locale ) {
+	if ( is_admin() || wp_doing_ajax() || wp_doing_cron() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+		return $locale;
+	}
+	return apply_filters( 'kd_front_locale', 'id_ID' );
+}
+add_filter( 'locale', 'kd_front_locale' );

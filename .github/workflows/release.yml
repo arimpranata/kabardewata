@@ -1,0 +1,55 @@
+# Membuat rilis GitHub berisi kabardewata.zip setiap kali "Version" di
+# kabardewata-theme/style.css dinaikkan. Tema yang terpasang di WordPress
+# membaca rilis terbaru ini (inc/updater.php) dan menawarkan pembaruan.
+name: Rilis tema
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "kabardewata-theme/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Baca versi tema
+        id: ver
+        run: |
+          VER=$(grep -m1 -E '^Version:' kabardewata-theme/style.css | awk '{print $2}' | tr -d '\r')
+          test -n "$VER"
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+
+      - name: Lewati bila rilis versi ini sudah ada
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v${{ steps.ver.outputs.version }}" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Bungkus tema (folder kabardewata/)
+        if: steps.check.outputs.exists == 'false'
+        run: |
+          mkdir -p build
+          cp -r kabardewata-theme build/kabardewata
+          (cd build && zip -qr -X ../kabardewata.zip kabardewata -x '*.DS_Store')
+          unzip -l kabardewata.zip | head -5
+
+      - name: Terbitkan rilis
+        if: steps.check.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${{ steps.ver.outputs.version }}" kabardewata.zip \
+            --title "Kabardewata v${{ steps.ver.outputs.version }}" \
+            --notes "Tema Kabardewata v${{ steps.ver.outputs.version }}. Situs yang memakai tema ini akan melihat pembaruan di Dasbor → Pembaruan."

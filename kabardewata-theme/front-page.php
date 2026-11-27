@@ -19,6 +19,14 @@ $kd_main  = new WP_Query(
 );
 $kd_shown = array();
 $kd_i     = 0;
+?>
+<header class="home-head">
+	<h1><?php echo esc_html( kd_home_h1() ); ?><?php if ( $kd_paged > 1 ) { /* translators: %d: nomor halaman */ echo ' <small>' . esc_html( sprintf( __( 'Halaman %d', 'kabardewata' ), $kd_paged ) ) . '</small>'; } ?></h1>
+	<?php if ( 1 === $kd_paged ) : ?>
+		<p><time datetime="<?php echo esc_attr( wp_date( 'Y-m-d' ) ); ?>"><?php echo esc_html( kd_date_from_ts( time() ) ); ?></time> — <?php echo esc_html( kd_home_intro() ); ?></p>
+	<?php endif; ?>
+</header>
+<?php
 
 if ( 1 === $kd_paged && $kd_main->have_posts() ) :
 	?>
@@ -71,7 +79,7 @@ endif;
 		<section>
 			<h2 class="sec-title">
 				<?php
-				esc_html_e( 'Berita Terbaru', 'kabardewata' );
+				esc_html_e( 'Berita Bali Terbaru', 'kabardewata' );
 				if ( $kd_paged > 1 ) {
 					/* translators: %d: nomor halaman */
 					echo ' <small>' . esc_html( sprintf( __( 'Halaman %d', 'kabardewata' ), $kd_paged ) ) . '</small>';
@@ -131,7 +139,7 @@ if ( 1 === $kd_paged ) :
 		?>
 		<section class="block">
 			<h2 class="sec-title"><a href="<?php echo esc_url( get_category_link( $kd_cat ) ); ?>"><?php echo esc_html( $kd_cat->name ); ?></a><a class="btn btn-ghost btn-sm" href="<?php echo esc_url( get_category_link( $kd_cat ) ); ?>"><?php esc_html_e( 'Semua', 'kabardewata' ); ?> <i>→</i></a></h2>
-			<div class="grid">
+			<div class="grid swipe">
 				<?php
 				while ( $kd_q->have_posts() ) {
 					$kd_q->the_post();
@@ -144,6 +152,7 @@ if ( 1 === $kd_paged ) :
 		</section>
 		<?php
 	endforeach;
+	kd_popular_section( $kd_shown );
 endif;
 
 get_footer();

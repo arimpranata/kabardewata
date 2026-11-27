@@ -20,6 +20,10 @@ function kd_icon( $name ) {
 		'search'   => '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
 		'home'     => '<path d="M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
 		'clock'    => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+		'grid'     => '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+		'flame'    => '<path d="M12 22c4 0 7-2.7 7-6.8 0-3.2-2-5.700-4.300-8.200-.300 2-1.300 3.300-2.700 3.800.500-3.500-1-6.600-4-8.800.2 3.500-3 6-3 10.500C5 18.900 8 22 12 22z"/>',
+		'podcast'  => '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/>',
+		'close'    => '<path d="M6 6l12 12M18 6 6 18"/>',
 		'whatsapp' => '<path fill="currentColor" stroke="none" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.300 1.200-1.800 1.200-.5.100-1.100.100-1.700-.100-1.600-.5-3.600-1.600-5.300-4.300-.7-1.100-1.300-2.300-.5-3.500.4-.6.7-.6 1-.6h.6c.2 0 .4 0 .600.500l.800 2c.100.200.100.400 0 .600l-.600.800c-.2.200-.3.400-.100.700.9 1.500 2 2.400 3.500 3 .3.100.5.100.700-.100l.800-1c.2-.300.400-.200.700-.100l1.900.9c.3.100.5.200.500.400 0 .200 0 .700-.200 1.200z"/>',
 		'facebook' => '<path fill="currentColor" stroke="none" d="M13.500 22v-8h2.700l.400-3.200h-3.100V8.800c0-.9.3-1.600 1.600-1.600h1.700V4.300c-.3 0-1.300-.1-2.400-.1-2.400 0-4 1.500-4 4.100v2.400H7.700V14h2.700v8z"/>',
 		'x'        => '<path fill="currentColor" stroke="none" d="M17.800 3h3.100l-6.800 7.700L22 21h-6.200l-4.900-6.400L5.300 21H2.200l7.200-8.300L1.800 3h6.400l4.400 5.800zm-1.100 16.200h1.700L7.300 4.700H5.500z"/>',
@@ -144,7 +148,8 @@ function kd_cat_label( $link = false ) {
  */
 function kd_thumb( $size, $sizes, $eager = false ) {
 	if ( ! has_post_thumbnail() ) {
-		return '<span class="ph" aria-hidden="true"></span>';
+		$ext = kd_arsip_img();
+		return $ext ? kd_arsip_img_tag( $ext, $eager ) : '<span class="ph" aria-hidden="true"></span>';
 	}
 	$attr = array(
 		'sizes'    => $sizes,
@@ -373,7 +378,7 @@ function kd_sidebar( $exclude = array() ) {
 	);
 	echo '<aside class="side">';
 	if ( $latest->have_posts() ) {
-		echo '<section class="widget"><h2 class="sec-title">' . esc_html( is_front_page() ? __( 'Berita Lainnya', 'kabardewata' ) : __( 'Terkini', 'kabardewata' ) ) . '</h2><ol class="rank">';
+		echo '<section class="widget"><h2 class="sec-title">' . esc_html__( 'Terkini', 'kabardewata' ) . '</h2><ol class="rank">';
 		while ( $latest->have_posts() ) {
 			$latest->the_post();
 			kd_card( 'text' );
@@ -481,4 +486,18 @@ function kd_date_from_ts( $ts ) {
 	$months = array( 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember' );
 	$d      = ( new DateTimeImmutable( '@' . (int) $ts ) )->setTimezone( wp_timezone() );
 	return $d->format( 'j' ) . ' ' . $months[ (int) $d->format( 'n' ) - 1 ] . ' ' . $d->format( 'Y' );
+}
+
+/**
+ * Singkatan zona waktu Indonesia sesuai pengaturan situs (" WITA" dsb.),
+ * atau string kosong bila zona waktunya di luar Indonesia.
+ */
+function kd_tz_label() {
+	$map = array(
+		25200 => ' WIB',
+		28800 => ' WITA',
+		32400 => ' WIT',
+	);
+	$off = wp_timezone()->getOffset( new DateTimeImmutable( 'now' ) );
+	return isset( $map[ $off ] ) ? $map[ $off ] : '';
 }

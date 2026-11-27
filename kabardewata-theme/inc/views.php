@@ -26,6 +26,18 @@ function kd_views( $post_id = null ) {
 }
 
 /**
+ * Jumlah pembaca untuk ditampilkan: pembaca di situs ini ditambah jumlah
+ * pembaca lama dari arsip. Aturan Viral hanya memakai pembaca di situs ini.
+ *
+ * @param int|null $post_id ID artikel.
+ */
+function kd_views_total( $post_id = null ) {
+	$post_id = $post_id ? $post_id : get_the_ID();
+	$a       = function_exists( 'kd_arsip' ) ? kd_arsip( $post_id ) : array();
+	return kd_views( $post_id ) + ( isset( $a['views'] ) ? (int) $a['views'] : 0 );
+}
+
+/**
  * Angka ringkas ala Indonesia: 950, 1,2 rb, 15 rb, 1,3 jt.
  *
  * @param int $n Jumlah.
@@ -53,7 +65,7 @@ function kd_views_label( $post_id = null, $live = false ) {
 	if ( ! get_theme_mod( 'kd_views_show', true ) ) {
 		return '';
 	}
-	$n = kd_views( $post_id );
+	$n = kd_views_total( $post_id );
 	// Di kartu berita, angka nol disembunyikan; di halaman artikel selalu tampil.
 	if ( ! $n && ! $live ) {
 		return '';
@@ -122,7 +134,7 @@ function kd_views_hit( $request ) {
 		array(
 			'views' => $views,
 			/* translators: %s: jumlah pembaca */
-			'label' => sprintf( __( '%s dibaca', 'kabardewata' ), kd_views_short( $views ) ),
+			'label' => sprintf( __( '%s dibaca', 'kabardewata' ), kd_views_short( kd_views_total( $id ) ) ),
 		)
 	);
 	$res->header( 'Cache-Control', 'no-store' );
@@ -226,3 +238,78 @@ function kd_views_admin_order( $q ) {
 	}
 }
 add_action( 'pre_get_posts', 'kd_views_admin_order' );
+
+/**
+ * ID artikel yang jumlah pembacanya (situs + arsip) di atas ambang,
+ * dihitung ulang paling lama setiap 12 jam. Hanya membaca penanda arsip
+ * di awal isi artikel, bukan seluruh isi.
+ *
+ * @param int $min Ambang pembaca.
+ * @return int[]
+ */
+function kd_popular_ids( $min = 3000 ) {
+	global $wpdb;
+	$key = 'kd_pop_' . (int) $min;
+	$ids = get_transient( $key );
+	if ( is_array( $ids ) ) {
+		return $ids;
+	}
+	$total = array();
+	$rows  = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		"SELECT ID, LEFT(post_content, 700) AS head FROM {$wpdb->posts} WHERE post_type = 'post' AND post_status = 'publish' AND post_content LIKE '<!-- kd-arsip %'"
+	);
+	foreach ( $rows as $r ) {
+		if ( preg_match( '/views="(\d+)"/', $r->head, $m ) ) {
+			$total[ (int) $r->ID ] = (int) $m[1];
+		}
+	}
+	$meta = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$wpdb->prepare( "SELECT pm.post_id, pm.meta_value FROM {$wpdb->postmeta} pm INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id WHERE pm.meta_key = %s AND p.post_type = 'post' AND p.post_status = 'publish'", KD_VIEWS_META )
+	);
+	foreach ( $meta as $r ) {
+		$id           = (int) $r->post_id;
+		$total[ $id ] = ( isset( $total[ $id ] ) ? $total[ $id ] : 0 ) + (int) $r->meta_value;
+	}
+	$ids = array();
+	foreach ( $total as $id => $n ) {
+		if ( $n > $min ) {
+			$ids[] = $id;
+		}
+	}
+	set_transient( $key, $ids, 12 * HOUR_IN_SECONDS );
+	return $ids;
+}
+
+/**
+ * Section "Berita Lainnya" di beranda: berita acak yang sudah dibaca
+ * lebih dari 3.000 kali.
+ *
+ * @param int[] $exclude ID yang sudah tampil.
+ */
+function kd_popular_section( $exclude = array() ) {
+	$min  = (int) apply_filters( 'kd_popular_min', 3000 );
+	$pool = array_values( array_diff( kd_popular_ids( $min ), array_map( 'intval', (array) $exclude ) ) );
+	if ( count( $pool ) < 2 ) {
+		return;
+	}
+	shuffle( $pool );
+	$q = new WP_Query(
+		array(
+			'post__in'            => array_slice( $pool, 0, 8 ),
+			'orderby'             => 'post__in',
+			'posts_per_page'      => 8,
+			'ignore_sticky_posts' => true,
+			'no_found_rows'       => true,
+		)
+	);
+	if ( ! $q->have_posts() ) {
+		return;
+	}
+	echo '<section class="block block-pop"><h2 class="sec-title"><span>' . esc_html__( 'Berita Lainnya', 'kabardewata' ) . '</span><small class="sec-sub">' . esc_html( sprintf( /* translators: %s: jumlah */ __( 'Dibaca lebih dari %s kali', 'kabardewata' ), number_format( $min, 0, ',', '.' ) ) ) . '</small></h2><div class="grid swipe">';
+	while ( $q->have_posts() ) {
+		$q->the_post();
+		kd_card( 'grid' );
+	}
+	wp_reset_postdata();
+	echo '</div></section>';
+}

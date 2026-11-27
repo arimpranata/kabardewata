@@ -30,6 +30,16 @@ function kd_sanitize_bool( $val ) {
 }
 
 /**
+ * Lebar logo mobile: 0 (ukuran asli) atau 30–100 persen.
+ *
+ * @param mixed $val Nilai masukan.
+ */
+function kd_sanitize_logo_width( $val ) {
+	$val = absint( $val );
+	return $val ? min( 100, max( 30, $val ) ) : 0;
+}
+
+/**
  * Daftar ID kategori dipisah koma.
  *
  * @param string $val Nilai masukan.
@@ -44,6 +54,30 @@ function kd_sanitize_ids( $val ) {
  * @param WP_Customize_Manager $c Customizer.
  */
 function kd_customize( $c ) {
+	// --- Logo di mobile (di bagian Identitas Situs, dekat pengaturan logo) ---
+	$c->add_setting(
+		'kd_logo_mobile',
+		array(
+			'default'           => 0,
+			'sanitize_callback' => 'kd_sanitize_logo_width',
+		)
+	);
+	$c->add_control(
+		'kd_logo_mobile',
+		array(
+			'label'       => __( 'Lebar logo di mobile (% lebar layar)', 'kabardewata' ),
+			'description' => __( '0 = ukuran asli (tinggi 32px). Isi 30–100 untuk melebarkan logo, misalnya 60. Hanya berlaku di layar di bawah 960px.', 'kabardewata' ),
+			'section'     => 'title_tagline',
+			'type'        => 'number',
+			'priority'    => 9,
+			'input_attrs' => array(
+				'min'  => 0,
+				'max'  => 100,
+				'step' => 5,
+			),
+		)
+	);
+
 	// --- Tampilan ---------------------------------------------------------
 	$c->add_section(
 		'kd_look',
@@ -242,7 +276,7 @@ function kd_customize( $c ) {
 		'kd_podcast',
 		array(
 			'title'       => __( 'Kabardewata: Podcast', 'kabardewata' ),
-			'description' => __( 'Halaman berslug "podcasts" menampilkan enam episode yang paling ramai dari kanal di bawah ini, diganti setiap hari.', 'kabardewata' ),
+			'description' => __( 'Halaman berslug "podcasts" menampilkan 12 episode yang paling ramai dari kanal di bawah ini (8 di beranda), diperbarui setiap 8 jam.', 'kabardewata' ),
 			'priority'    => 31,
 		)
 	);

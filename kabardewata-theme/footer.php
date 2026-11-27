@@ -16,8 +16,9 @@
 			$kd_logo = (int) get_theme_mod( 'custom_logo' );
 			$kd_src  = $kd_logo ? wp_get_attachment_image_url( $kd_logo, 'medium' ) : '';
 			?>
-			<img src="<?php echo esc_url( $kd_src ? $kd_src : get_theme_file_uri( 'assets/logo.png' ) ); ?>" width="230" height="32" alt="<?php bloginfo( 'name' ); ?>" loading="lazy">
+			<img src="<?php echo esc_url( $kd_src ? $kd_src : get_theme_file_uri( 'assets/logo.png' ) ); ?>" width="211" height="32" alt="<?php bloginfo( 'name' ); ?>" loading="lazy">
 			<p><?php bloginfo( 'description' ); ?></p>
+			<p class="ftr-about"><?php echo esc_html( kd_home_about() ); ?></p>
 		</div>
 		<nav class="ftr-cats" aria-label="<?php esc_attr_e( 'Kanal', 'kabardewata' ); ?>">
 			<?php
@@ -46,6 +47,7 @@
 		<p class="copy">© <?php echo esc_html( gmdate( 'Y' ) ); ?> <?php bloginfo( 'name' ); ?>. <?php esc_html_e( 'Hak cipta dilindungi.', 'kabardewata' ); ?></p>
 	</div>
 </footer>
+<?php kd_mobile_nav(); ?>
 <?php wp_footer(); ?>
 </body>
 </html>

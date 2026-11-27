@@ -1,10 +1,10 @@
 <?php
 /**
- * Halaman Podcast: enam video podcast YouTube yang sedang ramai, diganti
- * setiap hari.
+ * Halaman Podcast: 12 video podcast YouTube yang sedang ramai (8 di
+ * beranda), diperbarui setiap 8 jam.
  *
  * Sumbernya feed publik tiap kanal (tanpa API key). Dari episode sepuluh
- * hari terakhir, dipilih enam dengan laju tontonan tertinggi (jumlah
+ * hari terakhir, dipilih 12 dengan laju tontonan tertinggi (jumlah
  * tontonan dibagi umur video), paling banyak dua per kanal; YouTube Shorts
  * dilewati. Gambar sampul disalin ke server sendiri, sehingga pengunjung
  * baru terhubung ke YouTube saat menekan putar.
@@ -17,7 +17,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 define( 'KD_PODCASTS_OPTION', 'kd_podcasts' );
-define( 'KD_PODCASTS_COUNT', 6 );
+define( 'KD_PODCASTS_COUNT', 12 );
+define( 'KD_PODCASTS_HOME', 8 );
+define( 'KD_PODCASTS_EVERY', 8 * HOUR_IN_SECONDS );
 
 /**
  * Kanal bawaan (ID kanal YouTube | nama).
@@ -185,27 +187,39 @@ function kd_podcasts_refresh() {
 		}
 	);
 
-	$picked  = array();
-	$per     = array();
-	$seen    = array();
-	foreach ( $recent as $v ) {
-		$c = $v['channel'];
-		if ( isset( $seen[ $v['id'] ] ) || ( isset( $per[ $c ] ) && $per[ $c ] >= 2 ) ) {
-			continue;
-		}
-		$thumb = kd_podcast_thumb( $v['id'] );
-		if ( ! $thumb ) {
-			continue;
-		}
-		unset( $v['score'] );
-		$v['thumb']       = $thumb;
-		$picked[]         = $v;
-		$seen[ $v['id'] ] = 1;
-		$per[ $c ]        = isset( $per[ $c ] ) ? $per[ $c ] + 1 : 1;
-		if ( count( $picked ) >= KD_PODCASTS_COUNT ) {
-			break;
+	$picked = array();
+	$per    = array();
+	$seen   = array();
+	// Paling banyak dua episode per kanal; bila belum genap 12, batasnya
+	// dilonggarkan menjadi tiga, lalu empat.
+	foreach ( array( 2, 3, 4 ) as $cap ) {
+		foreach ( $recent as $v ) {
+			if ( count( $picked ) >= KD_PODCASTS_COUNT ) {
+				break 2;
+			}
+			$c = $v['channel'];
+			if ( isset( $seen[ $v['id'] ] ) || ( isset( $per[ $c ] ) && $per[ $c ] >= $cap ) ) {
+				continue;
+			}
+			$thumb = kd_podcast_thumb( $v['id'] );
+			if ( ! $thumb ) {
+				continue;
+			}
+			unset( $v['score'] );
+			$v['thumb']       = $thumb;
+			$picked[]         = $v;
+			$seen[ $v['id'] ] = 1;
+			$per[ $c ]        = isset( $per[ $c ] ) ? $per[ $c ] + 1 : 1;
 		}
 	}
+	// Urutan akhir tetap menurut laju tontonan.
+	$rank = array_flip( wp_list_pluck( $recent, 'id' ) );
+	usort(
+		$picked,
+		function ( $a, $b ) use ( $rank ) {
+			return $rank[ $a['id'] ] <=> $rank[ $b['id'] ];
+		}
+	);
 	if ( ! $picked ) {
 		return is_array( $old ) ? $old : array();
 	}
@@ -233,14 +247,32 @@ function kd_podcasts_refresh() {
 	}
 	return $data;
 }
-add_action( 'kd_podcasts_daily', 'kd_podcasts_refresh' );
+add_action( 'kd_podcasts_refresh_event', 'kd_podcasts_refresh' );
+
+/**
+ * Interval WP-Cron "setiap 8 jam".
+ *
+ * @param array $s Jadwal.
+ */
+function kd_podcasts_interval( $s ) {
+	$s['kd_8h'] = array(
+		'interval' => KD_PODCASTS_EVERY,
+		'display'  => __( 'Setiap 8 jam', 'kabardewata' ),
+	);
+	return $s;
+}
+add_filter( 'cron_schedules', 'kd_podcasts_interval' );
 
 /**
  * Jadwal harian.
  */
 function kd_podcasts_schedule() {
-	if ( ! wp_next_scheduled( 'kd_podcasts_daily' ) ) {
-		wp_schedule_event( time() + 60, 'daily', 'kd_podcasts_daily' );
+	// Jadwal harian dari versi sebelumnya diganti dengan jadwal 8 jam.
+	if ( wp_next_scheduled( 'kd_podcasts_daily' ) ) {
+		wp_clear_scheduled_hook( 'kd_podcasts_daily' );
+	}
+	if ( ! wp_next_scheduled( 'kd_podcasts_refresh_event' ) ) {
+		wp_schedule_event( time() + 60, 'kd_8h', 'kd_podcasts_refresh_event' );
 	}
 }
 add_action( 'init', 'kd_podcasts_schedule' );
@@ -250,6 +282,7 @@ add_action( 'init', 'kd_podcasts_schedule' );
  */
 function kd_podcasts_unschedule() {
 	wp_clear_scheduled_hook( 'kd_podcasts_daily' );
+	wp_clear_scheduled_hook( 'kd_podcasts_refresh_event' );
 }
 add_action( 'switch_theme', 'kd_podcasts_unschedule' );
 
@@ -259,7 +292,8 @@ add_action( 'switch_theme', 'kd_podcasts_unschedule' );
  */
 function kd_podcasts() {
 	$data  = get_option( KD_PODCASTS_OPTION, array() );
-	$stale = empty( $data['items'] ) || empty( $data['time'] ) || ( time() - (int) $data['time'] ) > 26 * HOUR_IN_SECONDS;
+	$stale = empty( $data['items'] ) || empty( $data['time'] ) || ( time() - (int) $data['time'] ) > KD_PODCASTS_EVERY + HOUR_IN_SECONDS
+		|| count( $data['items'] ) < min( KD_PODCASTS_COUNT, 7 );
 	if ( $stale && ! get_transient( 'kd_podcasts_lock' ) ) {
 		set_transient( 'kd_podcasts_lock', 1, 10 * MINUTE_IN_SECONDS );
 		$data = kd_podcasts_refresh();
@@ -327,7 +361,7 @@ function kd_podcast_home_section() {
 		echo '<a class="btn btn-ghost btn-sm" href="' . esc_url( get_permalink( $page ) ) . '">' . esc_html__( 'Semua', 'kabardewata' ) . ' <i>→</i></a>';
 	}
 	echo '</h2><div class="pod-grid pod-home">';
-	kd_podcast_cards( $data['items'], 0, 'h3' );
+	kd_podcast_cards( array_slice( $data['items'], 0, KD_PODCASTS_HOME ), 0, 'h3' );
 	echo '</div><p class="pods-note">' . esc_html__( 'Video diputar dari YouTube; peramban Anda baru terhubung ke YouTube saat menekan putar.', 'kabardewata' ) . '</p></section>';
 	kd_podcast_player_script();
 }

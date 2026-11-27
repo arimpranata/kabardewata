@@ -31,7 +31,7 @@ function kd_banners() {
 		),
 		'right' => array(
 			'label' => __( 'Banner melayang kanan', 'kabardewata' ),
-			'name'  => 'Kliniku',
+			'name'  => 'Medkliniku',
 			'url'   => 'https://medkliniku.com/',
 		),
 	);
@@ -64,26 +64,44 @@ function kd_banner_inner( $pos ) {
 
 	switch ( $pos ) {
 		case 'top':
-			return '<span class="lp-pulse" aria-hidden="true"><svg viewBox="0 0 120 32" width="120" height="32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16h26l7-11 9 22 8-17 5 6h20l5-8 6 14 4-6h26"/></svg></span>'
-				. '<span class="lp-txt"><b>Lightandpulse</b><span>Brightens up your brand. Digital agency from Bali, since 2012.</span></span>'
+			return '<span class="lp-logo" aria-hidden="true">' . kd_lp_mark( 18 ) . '</span>'
+				. '<span class="lp-txt"><b>lightandpulse</b><span>Brightens up <em>your brand.</em> Digital agency from Bali, since 2012.</span></span>'
 				. '<span class="adv-cta">Start a project <i>→</i></span>';
 
 		case 'left':
-			return '<span class="adv-eye">Undangan digital</span>'
-				. '<span class="uv-art" aria-hidden="true"><span class="uv-card"><i></i><i></i><i></i><b></b></span></span>'
-				. '<span class="adv-h">Satu undangan. Kenangan dari semua sudut.</span>'
-				. '<span class="adv-p">Untuk pawiwahan &amp; acara keluarga. Tamu memotret lewat QR, tanpa aplikasi.</span>'
-				. '<span class="adv-cta">Coba pratinjau gratis</span>'
+			return '<span class="uv-top"><svg class="uv-leaf" viewBox="0 0 20 24" width="15" height="18" aria-hidden="true"><path fill="currentColor" d="M10 0C14 5 19 9 19 15a9 9 0 0 1-18 0C1 9 6 5 10 0Z"/><path fill="none" stroke="#fdf8f5" stroke-width="1.4" stroke-linecap="round" d="M10 8v14M6.5 12.5 10 15l3.5-2.5M7.5 17.5 10 19l2.5-1.5"/></svg><b>Uvasara</b></span>'
+				. '<span class="uv-arch" aria-hidden="true">'
+				. '<span class="uv-feed"><i>✅ Bu Made konfirmasi hadir</i><i>📸 Wayan menambah 3 foto</i><i>💌 Komang mengirim ucapan</i></span>'
+				. '<span class="uv-phone"><em>Galeri Tamu</em><strong>Reuni 2010</strong><span class="uv-tiles"><i></i><i></i><i></i><i></i></span></span>'
+				. '<span class="uv-qr"><b></b>Tamu pindai QR</span>'
+				. '</span>'
+				. '<span class="adv-eye">Undangan digital</span>'
+				. '<span class="uv-h">Buat undangan digital untuk <em>acara yang ingin dikenang.</em></span>'
+				. '<span class="adv-p">Pawiwahan, upacara adat, ulang tahun, hingga acara bisnis. Kelola RSVP dan kumpulkan foto tamu lewat QR.</span>'
+				. '<span class="adv-cta">Buat pratinjau gratis <i>→</i></span>'
 				. '<span class="adv-brand">uvasara.com</span>';
 
 		default:
-			return '<span class="adv-eye">Sistem untuk klinik</span>'
-				. '<span class="kl-art" aria-hidden="true"><span><b>1</b><i>08.00</i><em>Selesai</em></span><span><b>2</b><i>08.30</i><em class="now">Diperiksa</em></span><span><b>3</b><i>09.00</i><em class="wait">Menunggu</em></span></span>'
-				. '<span class="adv-h">Pasien daftar dari rumah.</span>'
-				. '<span class="adv-p">Pendaftaran online, antrean, rekam medis, dan jadwal kontrol dalam satu tempat.</span>'
-				. '<span class="adv-cta">Minta demo</span>'
-				. '<span class="adv-brand">klinik<b>ku</b> · medkliniku.com</span>';
+			return '<span class="mk-top"><b>Med</b><b>kliniku</b></span>'
+				. '<span class="adv-eye">Sistem pendaftaran pasien klinik</span>'
+				. '<span class="mk-h">Manajemen pasien &amp; klinik, <em>tertata dengan rapi</em></span>'
+				. '<span class="mk-win" aria-hidden="true"><span class="mk-bar"><i></i><i></i><i></i><small>Antrean hari ini</small></span>'
+				. '<span class="mk-row"><b>A-07</b><s></s><em class="now">Dipanggil</em></span>'
+				. '<span class="mk-row"><b>A-08</b><s></s><em>Menunggu</em></span>'
+				. '<span class="mk-row"><b>A-09</b><s></s><em class="ok">Terdaftar</em></span></span>'
+				. '<span class="mk-list"><i>Pendaftaran online</i><i>Rekam medis terenkripsi</i><i>Mulai dari satu klinik</i></span>'
+				. '<span class="adv-cta">Minta demo <i>→</i></span>'
+				. '<span class="adv-brand">medkliniku.com</span>';
 	}
+}
+
+/**
+ * Tanda logo Lightandpulse (garis luar).
+ *
+ * @param int $size Tinggi dalam piksel.
+ */
+function kd_lp_mark( $size = 20 ) {
+	return '<svg viewBox="0 0 24 26" width="' . (int) round( $size * 24 / 26 ) . '" height="' . (int) $size . '" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 22 21.2c.8 1.6-.5 2.6-2 2.3-2.4-.5-3.6-2.6-5.1-4.7-1.5-2-4.3-2-5.8 0C7.6 20.9 6.4 23 4 23.5c-1.5.3-2.8-.7-2-2.3Z"/></svg>';
 }
 
 /**

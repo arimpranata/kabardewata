@@ -33,7 +33,7 @@ Angka "tema ini" diukur di WordPress lokal dengan 40 artikel salinan dari situs,
 
 Atur di **Tampilan → Sesuaikan → Kabardewata: Banner Iklan**.
 
-- **Di atas menu:** Lightandpulse. **Melayang kiri:** uvasara.com. **Melayang kanan:** Kliniku (medkliniku.com).
+- **Di atas menu:** Lightandpulse. **Melayang kiri:** uvasara.com. **Melayang kanan:** Medkliniku (medkliniku.com). Iklan Lightandpulse di sidebar adalah widget "Iklan" di Tampilan → Widget.
 - Visual dibuat dengan HTML/CSS di dalam tema: tanpa gambar, skrip, atau pelacak. Tiap banner bisa dimatikan, diganti tautannya, atau diganti dengan gambar sendiri.
 - Banner kiri/kanan menempel di sisi halaman pada layar selebar 1540px ke atas dan punya tombol tutup. Di layar lebih sempit keduanya tampil sebagai dua kartu di atas footer agar tidak menutupi berita.
 - **AdSense dimatikan:** tag AdSense dari Site Kit diblokir dan skrip `pagead2.googlesyndication.com` dibuang dari halaman. Slot iklan AdSense lama sudah dihapus dari tema.
@@ -50,12 +50,20 @@ Atur di **Tampilan → Sesuaikan → Kabardewata: Pembaca & Viral**.
 
 ## Halaman Podcast
 
-Halaman berslug `podcasts` menampilkan enam episode podcast Indonesia yang paling ramai di YouTube, diganti setiap hari.
+Halaman berslug `podcasts` menampilkan 12 episode podcast Indonesia yang paling ramai di YouTube (8 di beranda), diperbarui setiap 8 jam.
 
 - Sumbernya feed publik tiap kanal (tanpa API key); daftar kanal diatur di **Sesuaikan → Kabardewata: Podcast**.
-- Dari episode sepuluh hari terakhir dipilih enam dengan laju tontonan tertinggi, paling banyak dua per kanal; YouTube Shorts dilewati.
+- Dari episode sepuluh hari terakhir dipilih 12 dengan laju tontonan tertinggi, paling banyak dua per kanal (dilonggarkan bila belum genap 12); YouTube Shorts dilewati.
 - Gambar sampul disalin ke `uploads/kd-podcasts/`, dan video baru dimuat dari `youtube-nocookie.com` saat pengunjung menekan putar.
-- Pembaruan berjalan lewat WP-Cron harian; bila cron tidak jalan, daftar disusun ulang saat halaman dibuka setelah lebih dari 26 jam.
+- Pembaruan berjalan lewat WP-Cron setiap 8 jam; bila cron tidak jalan, daftar disusun ulang saat halaman dibuka setelah lebih dari 9 jam.
+
+## Artikel pindahan dari arsip lama
+
+Artikel dari `kabardewata.com/arsip` (CouchCMS) dipindahkan sebagai pos WordPress biasa dengan judul, slug, tanggal, isi, deskripsi meta, dan kategori asli. Medianya tidak dipindahkan: gambar tetap dimuat dari `/arsip/uploads/`.
+
+- Setiap artikel pindahan diawali penanda `<!-- kd-arsip src="…" img="…" views="…" -->` (tidak ikut tercetak di halaman). Dari penanda itu tema mengambil gambar utama, og:image untuk Rank Math, dan jumlah pembaca lama.
+- Jumlah pembaca yang tampil = pembaca lama di arsip + pembaca baru. Aturan Viral hanya memakai pembaca baru.
+- Pengalihan alamat lama: lihat `arsip-redirect.htaccess`. Bila aplikasi arsip kelak dimatikan dan permintaan sampai ke WordPress, tema juga mengalihkan `/arsip/…/judul.html` ke artikel barunya.
 
 ## Data pribadi (UU 27/2022 tentang PDP)
 
@@ -89,6 +97,25 @@ Naikkan `KD_PDP_VERSION` di `inc/privacy.php` setiap kali teks pemberitahuan diu
 6. **LiteSpeed Cache → Toolbox → Purge All**.
 
 Untuk kembali ke tampilan lama, cukup aktifkan lagi tema Astra — tema ini tidak mengubah konten atau pengaturan Elementor.
+
+## Pembaruan dari GitHub (tanpa unggah manual)
+
+Mulai v2.6.0, tema memeriksa rilis terbaru di
+[github.com/arimpranata/kabardewata](https://github.com/arimpranata/kabardewata/releases)
+dan WordPress menampilkannya seperti pembaruan tema biasa.
+
+- **Merilis versi baru:** naikkan `Version:` di `kabardewata-theme/style.css`
+  (dan `KD_VERSION` di `functions.php`), lalu push ke `main`. GitHub Actions
+  (`.github/workflows/release.yml`) membungkus `kabardewata.zip` dan membuat
+  rilis `vX.Y.Z` secara otomatis. Push tanpa kenaikan versi tidak membuat rilis.
+- **Di WordPress:** Dasbor → Pembaruan → *Periksa lagi*, lalu perbarui tema
+  Kabardewata. Atau nyalakan *Aktifkan pembaruan otomatis* di Tampilan → Tema →
+  Kabardewata. Situs memeriksa GitHub paling sering setiap 6 jam.
+- **Repositori privat:** buat fine-grained token dengan izin *Contents:
+  Read-only* untuk repositori ini, lalu tambahkan di `wp-config.php`:
+  `define( 'KD_GITHUB_TOKEN', 'token-anda' );`
+- Versi 2.6.0 perlu diunggah manual satu kali; setelah itu pembaruan berikutnya
+  datang dari GitHub.
 
 ## Catatan pengujian
 
