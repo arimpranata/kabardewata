@@ -313,6 +313,36 @@ function kd_customize( $c ) {
 		)
 	);
 
+	// --- Media sosial ----------------------------------------------------
+	$c->add_section(
+		'kd_social',
+		array(
+			'title'       => __( 'Kabardewata: Media Sosial', 'kabardewata' ),
+			'description' => __( 'Tautan "Ikuti kami" di footer dan sameAs di data terstruktur. Kosongkan untuk menyembunyikan.', 'kabardewata' ),
+			'priority'    => 31,
+		)
+	);
+	foreach ( array(
+		'kd_social_instagram' => array( __( 'URL Instagram', 'kabardewata' ), KD_SOCIAL_INSTAGRAM ),
+		'kd_social_facebook'  => array( __( 'URL halaman Facebook', 'kabardewata' ), KD_SOCIAL_FACEBOOK ),
+	) as $id => $o ) {
+		$c->add_setting(
+			$id,
+			array(
+				'default'           => $o[1],
+				'sanitize_callback' => 'esc_url_raw',
+			)
+		);
+		$c->add_control(
+			$id,
+			array(
+				'label'   => $o[0],
+				'section' => 'kd_social',
+				'type'    => 'url',
+			)
+		);
+	}
+
 	// --- Data pribadi -----------------------------------------------------
 	$c->add_section(
 		'kd_pdp',

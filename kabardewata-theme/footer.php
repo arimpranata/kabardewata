@@ -19,6 +19,7 @@
 			<img src="<?php echo esc_url( $kd_src ? $kd_src : get_theme_file_uri( 'assets/logo.png' ) ); ?>" width="211" height="32" alt="<?php bloginfo( 'name' ); ?>" loading="lazy">
 			<p><?php bloginfo( 'description' ); ?></p>
 			<p class="ftr-about"><?php echo esc_html( kd_home_about() ); ?></p>
+			<?php kd_social_follow(); ?>
 		</div>
 		<nav class="ftr-cats" aria-label="<?php esc_attr_e( 'Kanal', 'kabardewata' ); ?>">
 			<?php

@@ -189,6 +189,33 @@ function kd_home_schema( $data ) {
 add_filter( 'rank_math/json_ld', 'kd_home_schema', 99 );
 
 /**
+ * Tambahkan akun media sosial ke sameAs entitas Organization/NewsMediaOrganization.
+ *
+ * @param array $data Grafik JSON-LD Rank Math.
+ */
+function kd_schema_same_as( $data ) {
+	if ( ! is_array( $data ) ) {
+		return $data;
+	}
+	$urls = wp_list_pluck( kd_social_links(), 1 );
+	if ( ! $urls ) {
+		return $data;
+	}
+	foreach ( $data as $k => $entity ) {
+		if ( ! is_array( $entity ) || empty( $entity['@type'] ) ) {
+			continue;
+		}
+		$types = (array) $entity['@type'];
+		if ( array_intersect( $types, array( 'Organization', 'NewsMediaOrganization' ) ) ) {
+			$same                  = isset( $entity['sameAs'] ) ? (array) $entity['sameAs'] : array();
+			$data[ $k ]['sameAs'] = array_values( array_unique( array_merge( $same, array_values( $urls ) ) ) );
+		}
+	}
+	return $data;
+}
+add_filter( 'rank_math/json_ld', 'kd_schema_same_as', 99 );
+
+/**
  * Halaman login (termasuk tautan login Site Kit yang sempat dirayapi
  * Google) tidak boleh masuk indeks.
  */

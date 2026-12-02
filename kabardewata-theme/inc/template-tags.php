@@ -27,6 +27,7 @@ function kd_icon( $name ) {
 		'whatsapp' => '<path fill="currentColor" stroke="none" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.300 1.200-1.800 1.200-.5.100-1.100.100-1.700-.100-1.600-.5-3.600-1.600-5.300-4.300-.7-1.100-1.300-2.300-.5-3.500.4-.6.7-.6 1-.6h.6c.2 0 .4 0 .600.500l.800 2c.100.200.100.400 0 .600l-.600.800c-.2.200-.3.400-.100.700.9 1.500 2 2.400 3.500 3 .3.100.5.100.700-.100l.800-1c.2-.300.400-.200.700-.100l1.900.9c.3.100.5.200.500.400 0 .200 0 .700-.200 1.200z"/>',
 		'facebook' => '<path fill="currentColor" stroke="none" d="M13.500 22v-8h2.700l.400-3.200h-3.100V8.800c0-.9.3-1.600 1.600-1.600h1.700V4.300c-.3 0-1.300-.1-2.400-.1-2.400 0-4 1.500-4 4.100v2.400H7.700V14h2.700v8z"/>',
 		'x'        => '<path fill="currentColor" stroke="none" d="M17.800 3h3.100l-6.800 7.700L22 21h-6.200l-4.900-6.400L5.300 21H2.200l7.200-8.300L1.800 3h6.400l4.400 5.800zm-1.100 16.200h1.700L7.300 4.700H5.500z"/>',
+		'instagram' => '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.500" cy="6.500" r=".6" fill="currentColor"/>',
 		'telegram' => '<path fill="currentColor" stroke="none" d="M21.900 4.300 18.700 19.400c-.2 1-.9 1.300-1.700.8l-4.800-3.500-2.300 2.200c-.3.300-.5.500-1 .5l.3-4.900 8.900-8c.4-.3-.1-.5-.6-.2l-11 6.900-4.700-1.500c-1-.3-1-1 .2-1.500L20.600 3c.9-.3 1.600.2 1.300 1.300z"/>',
 	);
 	if ( ! isset( $paths[ $name ] ) ) {
@@ -323,6 +324,48 @@ function kd_share() {
 			/* translators: %s: nama jejaring sosial */
 			esc_attr( sprintf( __( 'Bagikan ke %s', 'kabardewata' ), $v[0] ) ),
 			kd_icon( $k ) // phpcs:ignore WordPress.Security.EscapeOutput
+		);
+	}
+	echo '</div>';
+}
+
+/**
+ * Akun media sosial resmi (Tampilan → Sesuaikan → Kabardewata: Media Sosial).
+ *
+ * @return array<string, array{0:string,1:string}> Kunci ikon => array( label, URL ).
+ */
+function kd_social_links() {
+	$out = array();
+	foreach ( array(
+		'instagram' => array( 'Instagram', KD_SOCIAL_INSTAGRAM ),
+		'facebook'  => array( 'Facebook', KD_SOCIAL_FACEBOOK ),
+	) as $k => $v ) {
+		$url = trim( (string) get_theme_mod( 'kd_social_' . $k, $v[1] ) );
+		if ( $url ) {
+			$out[ $k ] = array( $v[0], $url );
+		}
+	}
+	return $out;
+}
+
+/**
+ * Tombol "Ikuti kami" berisi tautan ke akun media sosial.
+ */
+function kd_social_follow() {
+	$links = kd_social_links();
+	if ( ! $links ) {
+		return;
+	}
+	echo '<div class="follow"><span>' . esc_html__( 'Ikuti kami', 'kabardewata' ) . '</span>';
+	foreach ( $links as $k => $v ) {
+		printf(
+			'<a class="f-%s" href="%s" target="_blank" rel="noopener me" aria-label="%s">%s<b>%s</b></a>',
+			esc_attr( $k ),
+			esc_url( $v[1] ),
+			/* translators: %s: nama jejaring sosial */
+			esc_attr( sprintf( __( 'Kabardewata di %s', 'kabardewata' ), $v[0] ) ),
+			kd_icon( $k ), // phpcs:ignore WordPress.Security.EscapeOutput
+			esc_html( $v[0] )
 		);
 	}
 	echo '</div>';
