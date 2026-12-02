@@ -3,7 +3,7 @@ Theme Name: Kabardewata
 Theme URI: https://kabardewata.com/
 Author: Kabardewata
 Description: Tema media berita editorial untuk pembaca 18–45 tahun: tipografi tegas, beranda bergaya majalah digital, daftar Terpopuler, ringkasan di setiap kartu, waktu baca, dan ajakan mengikuti media sosial. Tetap sangat ringan: tanpa jQuery, tanpa font eksternal, CSS inline satu berkas, slot iklan dengan ruang yang dipesan, serta persetujuan data pribadi (UU PDP).
-Version: 3.1.0
+Version: 3.2.0
 Requires at least: 6.3
 Requires PHP: 7.4
 License: GPL-2.0-or-later
@@ -101,29 +101,30 @@ form.search input:focus { background: #fff; border-color: var(--ink); outline: 0
 .strip a.strip-viral::after { background: var(--hot); }
 .strip-home .ic { width: 18px; height: 18px; }
 
-/* ---------- Teks berjalan berita viral ---------- */
-.tick { display: flex; align-items: center; background: var(--ink); color: #fff; font-size: 13.5px; overflow: hidden; }
-.tick-tag { flex: none; position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 14px 0 16px; background: var(--hot); font-size: 12px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: #fff; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: blink 1.4s ease-in-out infinite; }
-.tick-run { display: flex; flex: none; animation: marquee 80s linear infinite; }
-.tick:hover .tick-run, .tick:focus-within .tick-run { animation-play-state: paused; }
-.tick-run a { flex: none; padding: 0 20px; line-height: 40px; font-weight: 600; white-space: nowrap; }
-.tick-run a::before { content: "✦"; color: var(--pop); margin-right: 20px; }
-.tick-run a:hover { color: var(--pop); }
 
 /* ---------- Wewaran hari ini (di atas menu) ---------- */
 .ww { background: #fff8ea; border-bottom: 1px solid #f1e2c0; color: #3b2f1c; font-size: 13px; }
 .ww-in { display: flex; align-items: center; gap: 10px; max-width: 1240px; min-height: 38px; margin: 0 auto; padding: 0 16px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
 .ww-in::-webkit-scrollbar { display: none; }
-.ww-tag { flex: none; padding: 3px 9px; border-radius: 99px; background: linear-gradient(100deg, #c8871e, #e0a63a); color: #fff; font-size: 10.5px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
 .ww-day { display: inline-flex; align-items: baseline; gap: 8px; }
 .ww-day b { font-weight: 900; color: #1d160b; }
 .ww-lunar { color: #7a6440; }
-.ww-raya { padding: 2px 9px; border-radius: 99px; background: #fde7b0; color: #6b4300; font-weight: 800; font-size: 12px; }
-.ww-next { color: #7a6440; }
-.ww-next::before { content: "·"; margin-right: 10px; }
-.ww-src { margin-left: auto; padding-left: 12px; font-size: 11.5px; color: #9a8150; }
-.ww-src:hover { color: #6b4300; text-decoration: underline; }
+.ww-raya { padding: 2px 10px; border-radius: 99px; background: #fde7b0; color: #6b4300; font-weight: 800; font-size: 12px; }
+.ww-raya i { font-style: normal; font-weight: 900; color: #a5650a; margin-right: 2px; }
+.ww-soon { background: #fdf0d2; }
+.ww-cuaca { margin-left: auto; padding-left: 12px; color: #3b2f1c; }
+.ww-cuaca b { font-weight: 900; }
+.ww-cuaca small { font-size: 11px; color: #9a8150; margin-left: 2px; }
+
+/* ---------- Loker di berita utama ---------- */
+.top-loker { grid-column: 1 / -1; padding: 16px; border-radius: 12px; background: #eefaf4; }
+.top-loker .sec-title { font-size: 18px; margin-bottom: 4px; }
+.top-loker .sec-title::before { background: linear-gradient(90deg, #0f8a5f, #36c48a); }
+.top-loker .sec-title a:not(.more):hover { color: #0f8a5f; }
+.top-loker .more { color: #0f8a5f; }
+.top-loker .latest li { border-color: #d3eee1; }
+.top-loker .latest li:last-child { border-bottom: 0; padding-bottom: 0; }
 
 /* ---------- Umum ---------- */
 main.wrap { padding-top: 20px; padding-bottom: 72px; min-height: 60vh; }
@@ -425,7 +426,6 @@ a:hover h3, a:hover h2, .latest li a:hover { background-size: 100% 38%; }
 
 @media (prefers-reduced-motion: reduce) {
 	*, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-	.tick-run { overflow-x: auto; }
 }
 
 /* ---------- Tablet ---------- */
@@ -624,7 +624,7 @@ a:hover h3, a:hover h2, .latest li a:hover { background-size: 100% 38%; }
 }
 
 @media print {
-	.hdr, .strip, .tick, .viral, .ww, .rails, .side, .share, .cta, .ftr, .block, .comments, .cookie, .progress, .tabbar { display: none; }
+	.hdr, .strip, .viral, .ww, .rails, .side, .share, .cta, .ftr, .block, .comments, .cookie, .progress, .tabbar { display: none; }
 }
 
 /* =====================================================================
@@ -744,3 +744,7 @@ a:hover h3, a:hover h2, .latest li a:hover { background-size: 100% 38%; }
 /* ---------- Judul section dengan keterangan ---------- */
 .block-pop .sec-title { flex-wrap: wrap; }
 .sec-title .sec-sub { flex-basis: 100%; order: 3; margin: -8px 0 0; font-size: 12.5px; font-weight: 600; letter-spacing: 0; color: var(--mute); }
+@media (max-width: 959px) {
+	.ww-cuaca { order: -1; margin-left: 0; padding-left: 0; padding-right: 4px; }
+	.ww-cuaca small { display: none; }
+}

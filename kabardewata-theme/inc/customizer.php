@@ -174,11 +174,33 @@ function kd_customize( $c ) {
 		'kd_wewaran_show',
 		array(
 			'label'       => __( 'Tampilkan bilah Wewaran hari ini di atas menu', 'kabardewata' ),
-			'description' => __( 'Data dari kalenderbali.org, diperbarui setiap hari.', 'kabardewata' ),
+			'description' => __( 'Wewaran dan rahinan dari kalenderbali.org (setiap hari), cuaca dari BMKG.', 'kabardewata' ),
 			'section'     => 'kd_ads',
 			'type'        => 'checkbox',
 		)
 	);
+
+	foreach ( array(
+		'kd_cuaca_adm4'  => array( __( 'Kode wilayah cuaca BMKG (adm4)', 'kabardewata' ), '51.71.03.1005', __( 'Kode kelurahan/desa dari data BMKG. Bawaan: Dauh Puri, Denpasar Barat.', 'kabardewata' ) ),
+		'kd_cuaca_label' => array( __( 'Nama lokasi cuaca', 'kabardewata' ), 'Denpasar', '' ),
+	) as $id => $o ) {
+		$c->add_setting(
+			$id,
+			array(
+				'default'           => $o[1],
+				'sanitize_callback' => 'sanitize_text_field',
+			)
+		);
+		$c->add_control(
+			$id,
+			array(
+				'label'       => $o[0],
+				'description' => $o[2],
+				'section'     => 'kd_ads',
+				'type'        => 'text',
+			)
+		);
+	}
 
 	// --- Banner iklan ----------------------------------------------------
 	$c->add_section(

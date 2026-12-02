@@ -620,28 +620,6 @@ function kd_viral_posts() {
 }
 
 /**
- * Teks berjalan berisi judul berita viral. Isinya digandakan agar putaran
- * animasinya mulus; salinan kedua disembunyikan dari pembaca layar.
- */
-function kd_ticker() {
-	$posts = kd_viral_posts();
-	if ( count( $posts ) < 2 ) {
-		return;
-	}
-	$links = '';
-	foreach ( $posts as $p ) {
-		$links .= sprintf( '<a href="%s">%s</a>', esc_url( get_permalink( $p ) ), esc_html( get_the_title( $p ) ) );
-	}
-	printf(
-		'<div class="tick"><a class="tick-tag" href="%s"><span class="dot"></span>%s</a><div class="tick-run"><div style="display:flex">%s</div><div style="display:flex" aria-hidden="true">%s</div></div></div>',
-		esc_url( get_category_link( kd_viral_cat() ) ),
-		esc_html__( 'Viral', 'kabardewata' ),
-		$links, // phpcs:ignore WordPress.Security.EscapeOutput
-		str_replace( '<a ', '<a tabindex="-1" ', $links ) // phpcs:ignore WordPress.Security.EscapeOutput
-	);
-}
-
-/**
  * Section "Lagi Viral" di beranda: deretan kartu potret yang bisa digeser.
  */
 function kd_viral_section() {

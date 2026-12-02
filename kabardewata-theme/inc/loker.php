@@ -142,3 +142,40 @@ function kd_loker_cat() {
 	$cat = get_category_by_slug( 'loker' );
 	return ( $cat && $cat->count > 0 ) ? $cat : null;
 }
+
+/**
+ * Kotak "Loker" ringkas di kolom tengah berita utama beranda.
+ *
+ * @param int[] $exclude ID yang sudah tampil.
+ * @param int   $count   Jumlah lowongan.
+ * @return int[] ID yang ditampilkan.
+ */
+function kd_loker_box( $exclude = array(), $count = 3 ) {
+	$cat = kd_loker_cat();
+	if ( ! $cat ) {
+		return array();
+	}
+	$q = new WP_Query(
+		array(
+			'cat'                    => $cat->term_id,
+			'posts_per_page'         => $count,
+			'post__not_in'           => $exclude,
+			'ignore_sticky_posts'    => true,
+			'no_found_rows'          => true,
+			'update_post_term_cache' => false,
+		)
+	);
+	if ( ! $q->have_posts() ) {
+		return array();
+	}
+	$ids = array();
+	echo '<section class="top-loker"><h2 class="sec-title"><a href="' . esc_url( get_category_link( $cat ) ) . '"><span aria-hidden="true">💼</span> ' . esc_html( $cat->name ) . '</a><a class="more" href="' . esc_url( get_category_link( $cat ) ) . '">' . esc_html__( 'Semua lowongan', 'kabardewata' ) . ' <i>→</i></a></h2><ul class="latest">';
+	while ( $q->have_posts() ) {
+		$q->the_post();
+		$ids[] = get_the_ID();
+		kd_card( 'text' );
+	}
+	wp_reset_postdata();
+	echo '</ul></section>';
+	return $ids;
+}

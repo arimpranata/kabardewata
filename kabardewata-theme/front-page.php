@@ -46,6 +46,7 @@ if ( 1 === $kd_paged && $kd_main->have_posts() ) :
 				kd_card( 'grid', true );
 				++$kd_i;
 			}
+			$kd_shown = array_merge( $kd_shown, kd_loker_box( $kd_shown ) );
 			?>
 		</div>
 		<?php kd_trending_list( 5, 'top-trend' ); ?>

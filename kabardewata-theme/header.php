@@ -84,9 +84,4 @@
 		?>
 	</div>
 </nav>
-<?php
-if ( ! kd_is_builder_view() ) {
-	kd_ticker();
-}
-?>
 <main id="main" class="wrap">
