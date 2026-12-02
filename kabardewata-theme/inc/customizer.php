@@ -162,6 +162,24 @@ function kd_customize( $c ) {
 		)
 	);
 
+	// --- Wewaran ---------------------------------------------------------
+	$c->add_setting(
+		'kd_wewaran_show',
+		array(
+			'default'           => true,
+			'sanitize_callback' => 'kd_sanitize_bool',
+		)
+	);
+	$c->add_control(
+		'kd_wewaran_show',
+		array(
+			'label'       => __( 'Tampilkan bilah Wewaran hari ini di atas menu', 'kabardewata' ),
+			'description' => __( 'Data dari kalenderbali.org, diperbarui setiap hari.', 'kabardewata' ),
+			'section'     => 'kd_ads',
+			'type'        => 'checkbox',
+		)
+	);
+
 	// --- Banner iklan ----------------------------------------------------
 	$c->add_section(
 		'kd_ads',

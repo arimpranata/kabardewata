@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * H1 beranda.
  */
 function kd_home_h1() {
-	return (string) apply_filters( 'kd_home_h1', __( 'Berita Bali Terkini Hari Ini', 'kabardewata' ) );
+	return (string) apply_filters( 'kd_home_h1', __( 'Berita Bali & Dunia Terkini', 'kabardewata' ) );
 }
 
 /**
@@ -25,7 +25,7 @@ function kd_home_h1() {
 function kd_home_intro() {
 	return (string) apply_filters(
 		'kd_home_intro',
-		__( 'Kabar terbaru dari Denpasar, Badung, Gianyar hingga Buleleng: peristiwa, ekonomi, pariwisata, budaya, dan kesehatan, diperbarui setiap hari.', 'kabardewata' )
+		__( 'Kabar terbaru dari Bali dan dunia: peristiwa, ekonomi, pariwisata, budaya, gaya hidup, dan loker, diperbarui setiap hari.', 'kabardewata' )
 	);
 }
 

@@ -9,12 +9,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'KD_VERSION', '3.0.0' );
+define( 'KD_VERSION', '3.1.0' );
 define( 'KD_SOCIAL_INSTAGRAM', 'https://www.instagram.com/kabardewata.kol/' );
 define( 'KD_SOCIAL_FACEBOOK', 'https://www.facebook.com/kabardewata' );
 
 require get_template_directory() . '/inc/cleanup.php';
 require get_template_directory() . '/inc/ads.php';
+require get_template_directory() . '/inc/wewaran.php';
+require get_template_directory() . '/inc/loker.php';
 require get_template_directory() . '/inc/views.php';
 require get_template_directory() . '/inc/podcasts.php';
 require get_template_directory() . '/inc/arsip.php';

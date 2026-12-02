@@ -168,7 +168,7 @@ function kd_arsip_folder_map() {
 		'pendidikan'        => 'pendidikan',
 		'politik'           => 'politik',
 		'lainnya'           => 'lainnya',
-		'loker'             => 'lainnya',
+		'loker'             => 'loker',
 		'resensi-buku-film' => 'lainnya',
 		'curhat-zodiak'     => 'lainnya',
 		'opini'             => 'lainnya',

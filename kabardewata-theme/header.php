@@ -16,7 +16,7 @@
 <?php wp_body_open(); ?>
 <?php if ( is_singular( 'post' ) ) : ?><div class="progress" aria-hidden="true"></div><?php endif; ?>
 <a class="skip" href="#main"><?php esc_html_e( 'Langsung ke konten', 'kabardewata' ); ?></a>
-<?php kd_banner_top(); ?>
+<?php kd_wewaran_bar(); ?>
 <header class="hdr">
 	<div class="wrap hdr-in">
 		<?php
@@ -66,8 +66,12 @@
 		if ( $kd_viral && kd_viral_posts() ) {
 			printf( '<a class="strip-viral%s" href="%s">🔥 %s</a>', is_category( $kd_viral->term_id ) ? ' on' : '', esc_url( get_category_link( $kd_viral ) ), esc_html( $kd_viral->name ) );
 		}
+		$kd_loker = kd_loker_cat();
+		if ( $kd_loker ) {
+			printf( '<a class="strip-loker%s" href="%s">💼 %s</a>', is_category( $kd_loker->term_id ) ? ' on' : '', esc_url( get_category_link( $kd_loker ) ), esc_html( $kd_loker->name ) );
+		}
 		foreach ( kd_top_cats( 10 ) as $kd_cat ) {
-			if ( $kd_viral && $kd_cat->term_id === $kd_viral->term_id ) {
+			if ( ( $kd_viral && $kd_cat->term_id === $kd_viral->term_id ) || ( $kd_loker && $kd_cat->term_id === $kd_loker->term_id ) ) {
 				continue;
 			}
 			printf(
