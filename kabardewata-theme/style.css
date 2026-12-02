@@ -118,7 +118,7 @@ form.search input:focus { background: #fff; border-color: var(--ink); outline: 0
 .ww-cuaca small { font-size: 11px; color: #9a8150; margin-left: 2px; }
 
 /* ---------- Loker di berita utama ---------- */
-.top-loker { grid-column: 1 / -1; padding: 16px; border-radius: 12px; background: #eefaf4; }
+.top-loker { min-width: 0; padding: 16px 18px; border-radius: 12px; background: #eefaf4; }
 .top-loker .sec-title { font-size: 18px; margin-bottom: 4px; }
 .top-loker .sec-title::before { background: linear-gradient(90deg, #0f8a5f, #36c48a); }
 .top-loker .sec-title a:not(.more):hover { color: #0f8a5f; }
@@ -430,6 +430,8 @@ a:hover h3, a:hover h2, .latest li a:hover { background-size: 100% 38%; }
 
 /* ---------- Tablet ---------- */
 @media (min-width: 600px) {
+	.top-loker .latest { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 20px; }
+	.top-loker .latest li { border-bottom: 0; }
 	.grid { grid-template-columns: repeat(4, 1fr); gap: 26px 20px; }
 	.grid-3 { grid-template-columns: repeat(3, 1fr); }
 	.lead .img { margin: 0; border-radius: var(--r); }
@@ -580,6 +582,14 @@ a:hover h3, a:hover h2, .latest li a:hover { background-size: 100% 38%; }
 	.top { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
 	.top-side { grid-template-columns: 1fr; gap: 22px; padding-left: 28px; border-left: 1px solid var(--line); }
 	.top-trend { padding-left: 28px; border-left: 1px solid var(--line); }
+	.top { grid-template-areas: "lead side trend" "loker loker trend"; }
+	.top-lead { grid-area: lead; }
+	.top-side { grid-area: side; }
+	.top-trend { grid-area: trend; }
+	.top-loker { grid-area: loker; padding: 18px 22px 20px; }
+	.top-loker .latest { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 26px; }
+	.top-loker .latest li { padding: 10px 0 0; border-bottom: 0; }
+	.top-loker .latest li + li { padding-left: 26px; margin-left: -26px; border-left: 1px solid #d3eee1; }
 	.top-trend .sec-title { font-size: 18px; margin-bottom: 4px; }
 	.lead h2 { font-size: 40px; line-height: 1.06; }
 	.lead .dek { font-size: 17px; }
