@@ -23,52 +23,33 @@ $kd_i     = 0;
 <header class="home-head">
 	<h1><?php echo esc_html( kd_home_h1() ); ?><?php if ( $kd_paged > 1 ) { /* translators: %d: nomor halaman */ echo ' <small>' . esc_html( sprintf( __( 'Halaman %d', 'kabardewata' ), $kd_paged ) ) . '</small>'; } ?></h1>
 	<?php if ( 1 === $kd_paged ) : ?>
-		<p><time datetime="<?php echo esc_attr( wp_date( 'Y-m-d' ) ); ?>"><?php echo esc_html( kd_date_from_ts( time() ) ); ?></time> — <?php echo esc_html( kd_home_intro() ); ?></p>
+		<p><time datetime="<?php echo esc_attr( wp_date( 'Y-m-d' ) ); ?>"><?php echo esc_html( kd_date_from_ts( time() ) ); ?></time> <span><?php echo esc_html( kd_home_intro() ); ?></span></p>
 	<?php endif; ?>
 </header>
 <?php
 
 if ( 1 === $kd_paged && $kd_main->have_posts() ) :
 	?>
-	<section class="top">
-		<div class="slider" id="kd-slider" aria-roledescription="carousel" aria-label="<?php esc_attr_e( 'Berita utama', 'kabardewata' ); ?>">
-			<div class="slides">
-				<?php
-				$kd_s = 0;
-				while ( $kd_main->have_posts() && $kd_s < 5 ) {
-					$kd_main->the_post();
-					$kd_shown[] = get_the_ID();
-					kd_card( 'lead', 0 === $kd_s );
-					++$kd_s;
-				}
-				?>
-			</div>
-			<?php if ( $kd_s > 1 ) : ?>
-				<button type="button" class="sl-nav sl-prev" aria-label="<?php esc_attr_e( 'Berita sebelumnya', 'kabardewata' ); ?>" hidden>‹</button>
-				<button type="button" class="sl-nav sl-next" aria-label="<?php esc_attr_e( 'Berita berikutnya', 'kabardewata' ); ?>" hidden>›</button>
-				<div class="sl-dots" aria-hidden="true">
-					<?php
-					for ( $kd_d = 0; $kd_d < $kd_s; $kd_d++ ) {
-						echo '<i' . ( 0 === $kd_d ? ' class="on"' : '' ) . '></i>';
-					}
-					?>
-				</div>
-			<?php endif; ?>
+	<section class="top" aria-label="<?php esc_attr_e( 'Berita utama', 'kabardewata' ); ?>">
+		<div class="top-lead">
+			<?php
+			$kd_main->the_post();
+			$kd_shown[] = get_the_ID();
+			kd_card( 'lead', true );
+			?>
 		</div>
 		<div class="top-side">
 			<?php
-			while ( $kd_main->have_posts() && $kd_i < 4 ) {
+			while ( $kd_main->have_posts() && $kd_i < 2 ) {
 				$kd_main->the_post();
 				$kd_shown[] = get_the_ID();
-				kd_card( 'list', $kd_i < 1 );
+				kd_card( 'grid', true );
 				++$kd_i;
 			}
 			?>
 		</div>
+		<?php kd_trending_list( 5, 'top-trend' ); ?>
 	</section>
-	<?php if ( $kd_s > 1 ) : ?>
-	<script>(function(){var r=document.getElementById('kd-slider');if(!r)return;var t=r.querySelector('.slides'),n=t.children.length,d=r.querySelectorAll('.sl-dots i'),i=0,h=null,m=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;function go(k,s){i=(k+n)%n;t.scrollTo({left:t.children[i].offsetLeft-t.offsetLeft,behavior:s===false||m?'auto':'smooth'})}function mark(){var k=Math.round(t.scrollLeft/t.clientWidth);if(k!==i&&k>=0&&k<n)i=k;for(var x=0;x<d.length;x++)d[x].className=x===i?'on':''}var st;t.addEventListener('scroll',function(){clearTimeout(st);st=setTimeout(mark,80)},{passive:true});function play(){stop();if(!m)h=setInterval(function(){if(!document.hidden)go(i+1)},5500)}function stop(){if(h){clearInterval(h);h=null}}r.querySelectorAll('.sl-nav').forEach(function(b){b.hidden=false;b.addEventListener('click',function(){go(i+(b.classList.contains('sl-next')?1:-1));play()})});['pointerdown','touchstart','focusin','mouseenter'].forEach(function(e){r.addEventListener(e,stop,{passive:true})});['mouseleave','focusout','touchend'].forEach(function(e){r.addEventListener(e,play,{passive:true})});play()})();</script>
-	<?php endif; ?>
 	<?php
 	kd_viral_section();
 endif;
@@ -93,6 +74,9 @@ endif;
 					$kd_main->the_post();
 					$kd_shown[] = get_the_ID();
 					kd_card( 'list', 1 !== $kd_paged && $kd_n < 2 );
+					if ( 1 === $kd_paged && 5 === $kd_n ) {
+						kd_follow_cta();
+					}
 					++$kd_n;
 				}
 				wp_reset_postdata();
@@ -127,7 +111,7 @@ if ( 1 === $kd_paged ) :
 		$kd_q = new WP_Query(
 			array(
 				'cat'                 => $kd_id,
-				'posts_per_page'      => 4,
+				'posts_per_page'      => 5,
 				'post__not_in'        => $kd_shown,
 				'ignore_sticky_posts' => true,
 				'no_found_rows'       => true,
@@ -138,14 +122,17 @@ if ( 1 === $kd_paged ) :
 		}
 		?>
 		<section class="block">
-			<h2 class="sec-title"><a href="<?php echo esc_url( get_category_link( $kd_cat ) ); ?>"><?php echo esc_html( $kd_cat->name ); ?></a><a class="btn btn-ghost btn-sm" href="<?php echo esc_url( get_category_link( $kd_cat ) ); ?>"><?php esc_html_e( 'Semua', 'kabardewata' ); ?> <i>→</i></a></h2>
-			<div class="grid swipe">
+			<h2 class="sec-title"><a href="<?php echo esc_url( get_category_link( $kd_cat ) ); ?>"><?php echo esc_html( $kd_cat->name ); ?></a><a class="more" href="<?php echo esc_url( get_category_link( $kd_cat ) ); ?>"><?php esc_html_e( 'Lihat semua', 'kabardewata' ); ?> <i>→</i></a></h2>
+			<div class="feat<?php echo 0 === $kd_b % 2 ? '' : ' feat-r'; ?>">
 				<?php
+				$kd_f = 0;
 				while ( $kd_q->have_posts() ) {
 					$kd_q->the_post();
 					$kd_shown[] = get_the_ID();
-					kd_card( 'grid' );
+					kd_card( 0 === $kd_f ? 'feature' : 'grid' );
+					++$kd_f;
 				}
+				++$kd_b;
 				wp_reset_postdata();
 				?>
 			</div>

@@ -165,24 +165,68 @@ function kd_thumb( $size, $sizes, $eager = false ) {
 }
 
 /**
+ * Ringkasan pendek untuk kartu (tanpa HTML, dipotong per kata).
+ *
+ * @param int $words Jumlah kata.
+ */
+function kd_dek( $words = 24 ) {
+	$txt = has_excerpt() ? get_the_excerpt() : wp_strip_all_tags( strip_shortcodes( get_the_content() ) );
+	$txt = trim( preg_replace( '/\s+/', ' ', html_entity_decode( $txt, ENT_QUOTES, 'UTF-8' ) ) );
+	return $txt ? wp_trim_words( $txt, $words, '…' ) : '';
+}
+
+/**
+ * Perkiraan waktu baca (200 kata per menit).
+ *
+ * @param int|null $post_id ID artikel.
+ */
+function kd_read_time( $post_id = null ) {
+	$words = str_word_count( wp_strip_all_tags( (string) get_post_field( 'post_content', $post_id ? $post_id : get_the_ID() ) ) );
+	/* translators: %d: menit */
+	return sprintf( __( '%d menit baca', 'kabardewata' ), max( 1, (int) round( $words / 200 ) ) );
+}
+
+/**
+ * Kanal utama sebagai kicker kecil di atas judul kartu.
+ */
+function kd_kicker() {
+	$cat = kd_primary_cat();
+	return $cat ? '<span class="kick">' . esc_html( $cat->name ) . '</span>' : '';
+}
+
+/**
  * Kartu berita.
  *
- * @param string $type  lead | grid | list | text.
+ * @param string $type  lead | feature | grid | list | rank | text.
  * @param bool   $eager Gambar dimuat segera.
  */
 function kd_card( $type = 'list', $eager = false ) {
 	$url   = esc_url( get_permalink() );
 	$title = get_the_title();
+	$meta  = kd_time() . kd_views_label();
 
 	switch ( $type ) {
 		case 'lead':
 			printf(
-				'<article class="lead"><a href="%s"><span class="img">%s</span><span class="lead-txt">%s<h2>%s</h2><span class="meta">%s</span></span></a></article>',
+				'<article class="lead"><a href="%s"><span class="img">%s</span><span class="lead-txt">%s<h2>%s</h2><p class="dek">%s</p><span class="meta">%s</span></span></a></article>',
 				$url,
-				kd_thumb( 'large', '(max-width:760px) 100vw, 720px', $eager ),
-				kd_cat_label(),
+				kd_thumb( 'large', '(max-width:960px) 100vw, 640px', $eager ),
+				kd_kicker(),
 				$title,
-				kd_time() . kd_views_label()
+				esc_html( kd_dek( 30 ) ),
+				$meta
+			); // phpcs:ignore WordPress.Security.EscapeOutput
+			break;
+
+		case 'feature':
+			printf(
+				'<article class="card card-xl"><a href="%s"><span class="img">%s</span>%s<h3>%s</h3><p class="dek">%s</p><span class="meta">%s</span></a></article>',
+				$url,
+				kd_thumb( 'large', '(max-width:960px) 100vw, 560px', $eager ),
+				kd_kicker(),
+				$title,
+				esc_html( kd_dek( 26 ) ),
+				$meta
 			); // phpcs:ignore WordPress.Security.EscapeOutput
 			break;
 
@@ -190,10 +234,20 @@ function kd_card( $type = 'list', $eager = false ) {
 			printf(
 				'<article class="card"><a href="%s"><span class="img">%s</span>%s<h3>%s</h3><span class="meta">%s</span></a></article>',
 				$url,
-				kd_thumb( 'medium_large', '(max-width:600px) 50vw, 270px', $eager ),
-				kd_cat_label(),
+				kd_thumb( 'medium_large', '(max-width:600px) 72vw, 270px', $eager ),
+				kd_kicker(),
 				$title,
-				kd_time() . kd_views_label()
+				$meta
+			); // phpcs:ignore WordPress.Security.EscapeOutput
+			break;
+
+		case 'rank':
+			printf(
+				'<li><a href="%s">%s<h3>%s</h3></a><span class="meta">%s</span></li>',
+				$url,
+				kd_kicker(),
+				$title,
+				$meta
 			); // phpcs:ignore WordPress.Security.EscapeOutput
 			break;
 
@@ -202,20 +256,111 @@ function kd_card( $type = 'list', $eager = false ) {
 				'<li><a href="%s">%s</a><span class="meta">%s</span></li>',
 				$url,
 				$title,
-				kd_time() . kd_views_label()
+				$meta
 			); // phpcs:ignore WordPress.Security.EscapeOutput
 			break;
 
 		default:
 			printf(
-				'<article class="item"><a href="%s"><span class="img">%s</span><span class="item-txt">%s<h3>%s</h3><span class="meta">%s</span></span></a></article>',
+				'<article class="item"><a href="%s"><span class="img">%s</span><span class="item-txt">%s<h3>%s</h3><p class="dek">%s</p><span class="meta">%s</span></span></a></article>',
 				$url,
-				kd_thumb( 'medium', '(max-width:600px) 112px, 200px', $eager ),
-				kd_cat_label(),
+				kd_thumb( 'medium_large', '(max-width:600px) 120px, 260px', $eager ),
+				kd_kicker(),
 				$title,
-				kd_time() . kd_views_label()
+				esc_html( kd_dek( 22 ) ),
+				$meta
 			); // phpcs:ignore WordPress.Security.EscapeOutput
 	}
+}
+
+/**
+ * Berita terpopuler: paling banyak dibaca dalam 7 hari terakhir, dilengkapi
+ * berita terbaru bila datanya belum cukup. Disimpan 30 menit.
+ *
+ * @param int $count Jumlah.
+ * @return int[]
+ */
+function kd_trending_ids( $count = 5 ) {
+	$key = 'kd_trend_' . (int) $count;
+	$ids = get_transient( $key );
+	if ( is_array( $ids ) ) {
+		return $ids;
+	}
+	$base = array(
+		'post_type'              => 'post',
+		'posts_per_page'         => $count,
+		'ignore_sticky_posts'    => true,
+		'no_found_rows'          => true,
+		'fields'                 => 'ids',
+		'update_post_term_cache' => false,
+	);
+	$ids  = get_posts(
+		$base + array(
+			'meta_key'   => KD_VIEWS_META, // phpcs:ignore WordPress.DB.SlowDBQuery
+			'orderby'    => 'meta_value_num',
+			'order'      => 'DESC',
+			'date_query' => array( array( 'after' => '7 days ago' ) ),
+		)
+	);
+	if ( count( $ids ) < $count ) {
+		$more = get_posts( array_merge( $base, array( 'post__not_in' => $ids ?: array( 0 ) ) ) );
+		$ids  = array_slice( array_merge( $ids, $more ), 0, $count );
+	}
+	$ids = array_map( 'intval', $ids );
+	set_transient( $key, $ids, 30 * MINUTE_IN_SECONDS );
+	return $ids;
+}
+
+/**
+ * Daftar "Terpopuler" bernomor.
+ *
+ * @param int    $count Jumlah.
+ * @param string $class Kelas tambahan.
+ * @return int[] ID yang ditampilkan.
+ */
+function kd_trending_list( $count = 5, $class = '' ) {
+	$ids = kd_trending_ids( $count );
+	if ( ! $ids ) {
+		return array();
+	}
+	$q = new WP_Query(
+		array(
+			'post__in'            => $ids,
+			'orderby'             => 'post__in',
+			'posts_per_page'      => $count,
+			'ignore_sticky_posts' => true,
+			'no_found_rows'       => true,
+		)
+	);
+	echo '<section class="trend ' . esc_attr( $class ) . '"><h2 class="sec-title">' . esc_html__( 'Terpopuler', 'kabardewata' ) . '</h2><ol class="rank">';
+	while ( $q->have_posts() ) {
+		$q->the_post();
+		kd_card( 'rank' );
+	}
+	wp_reset_postdata();
+	echo '</ol></section>';
+	return $ids;
+}
+
+/**
+ * Ajakan mengikuti akun media sosial di bawah artikel.
+ */
+function kd_follow_cta() {
+	$links = kd_social_links();
+	if ( ! $links ) {
+		return;
+	}
+	echo '<aside class="cta"><div><b>' . esc_html__( 'Cerita Bali, versi singkat dan cerdas.', 'kabardewata' ) . '</b><p>' . esc_html__( 'Ikuti Kabardewata untuk update harian langsung di feed kamu.', 'kabardewata' ) . '</p></div><div class="cta-btns">';
+	foreach ( $links as $k => $v ) {
+		printf(
+			'<a class="f-%s" href="%s" target="_blank" rel="noopener me">%s<span>%s</span></a>',
+			esc_attr( $k ),
+			esc_url( $v[1] ),
+			kd_icon( $k ), // phpcs:ignore WordPress.Security.EscapeOutput
+			esc_html( $v[0] )
+		);
+	}
+	echo '</div></aside>';
 }
 
 /**
@@ -419,9 +564,12 @@ function kd_sidebar( $exclude = array() ) {
 			'update_post_term_cache' => false,
 		)
 	);
-	echo '<aside class="side">';
+	echo '<aside class="side"><div class="side-in">';
+	if ( ! is_front_page() ) {
+		kd_trending_list( 5 );
+	}
 	if ( $latest->have_posts() ) {
-		echo '<section class="widget"><h2 class="sec-title">' . esc_html__( 'Terkini', 'kabardewata' ) . '</h2><ol class="rank">';
+		echo '<section class="widget"><h2 class="sec-title">' . esc_html__( 'Terkini', 'kabardewata' ) . '</h2><ol class="latest">';
 		while ( $latest->have_posts() ) {
 			$latest->the_post();
 			kd_card( 'text' );
@@ -432,7 +580,7 @@ function kd_sidebar( $exclude = array() ) {
 	if ( is_active_sidebar( 'sidebar-1' ) ) {
 		dynamic_sidebar( 'sidebar-1' );
 	}
-	echo '</aside>';
+	echo '</div></aside>';
 }
 
 /**
@@ -503,7 +651,7 @@ function kd_viral_section() {
 		return;
 	}
 	$url = esc_url( get_category_link( kd_viral_cat() ) );
-	echo '<section class="viral" aria-labelledby="viral-h"><div class="viral-head"><h2 id="viral-h"><span class="flame" aria-hidden="true">🔥</span> <span>Lagi <b>Viral</b></span></h2><a class="btn btn-sm" href="' . $url . '">' . esc_html__( 'Semua', 'kabardewata' ) . ' <i>→</i></a></div><div class="viral-row">'; // phpcs:ignore WordPress.Security.EscapeOutput
+	echo '<section class="viral" aria-labelledby="viral-h"><div class="viral-head"><h2 id="viral-h"><span class="dot" aria-hidden="true"></span>Lagi <b>Viral</b></h2><a class="more" href="' . $url . '">' . esc_html__( 'Lihat semua', 'kabardewata' ) . ' <i>→</i></a></div><div class="viral-row">'; // phpcs:ignore WordPress.Security.EscapeOutput
 	$n = 0;
 	foreach ( $posts as $post ) { // phpcs:ignore WordPress.WP.GlobalVariablesOverride
 		setup_postdata( $post );

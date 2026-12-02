@@ -21,6 +21,8 @@
 			<p class="ftr-about"><?php echo esc_html( kd_home_about() ); ?></p>
 			<?php kd_social_follow(); ?>
 		</div>
+		<div class="ftr-nav">
+		<p class="ftr-h"><?php esc_html_e( 'Kanal', 'kabardewata' ); ?></p>
 		<nav class="ftr-cats" aria-label="<?php esc_attr_e( 'Kanal', 'kabardewata' ); ?>">
 			<?php
 			foreach ( kd_top_cats( 12 ) as $kd_cat ) {
@@ -39,6 +41,7 @@
 			)
 		);
 		?>
+		</div>
 		<div class="ftr-links">
 			<a href="<?php echo esc_url( kd_pdp_policy_url() ); ?>"><?php esc_html_e( 'Kebijakan Privasi', 'kabardewata' ); ?></a>
 			<?php if ( kd_cookie_banner_on() ) : ?>

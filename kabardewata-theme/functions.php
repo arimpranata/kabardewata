@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'KD_VERSION', '2.6.1' );
+define( 'KD_VERSION', '3.0.0' );
 define( 'KD_SOCIAL_INSTAGRAM', 'https://www.instagram.com/kabardewata.kol/' );
 define( 'KD_SOCIAL_FACEBOOK', 'https://www.facebook.com/kabardewata' );
 
@@ -138,8 +138,7 @@ add_action( 'wp_enqueue_scripts', 'kd_scripts' );
  * Warna status bar browser mobile.
  */
 function kd_theme_color() {
-	$brand = sanitize_hex_color( get_theme_mod( 'kd_color_brand' ) );
-	echo '<meta name="theme-color" content="' . esc_attr( $brand ? $brand : '#2b3fb5' ) . '">' . "\n";
+	echo '<meta name="theme-color" content="#0d0e14">' . "\n";
 }
 add_action( 'wp_head', 'kd_theme_color', 1 );
 
