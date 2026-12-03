@@ -68,7 +68,7 @@
 		}
 		$kd_loker = kd_loker_cat();
 		if ( $kd_loker ) {
-			printf( '<a class="strip-loker%s" href="%s">💼 %s</a>', is_category( $kd_loker->term_id ) ? ' on' : '', esc_url( get_category_link( $kd_loker ) ), esc_html( $kd_loker->name ) );
+			printf( '<a href="%s"%s>%s</a>', esc_url( get_category_link( $kd_loker ) ), is_category( $kd_loker->term_id ) ? ' class="on" aria-current="page"' : '', esc_html( $kd_loker->name ) );
 		}
 		foreach ( kd_top_cats( 10 ) as $kd_cat ) {
 			if ( ( $kd_viral && $kd_cat->term_id === $kd_viral->term_id ) || ( $kd_loker && $kd_cat->term_id === $kd_loker->term_id ) ) {

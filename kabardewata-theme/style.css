@@ -3,7 +3,7 @@ Theme Name: Kabardewata
 Theme URI: https://kabardewata.com/
 Author: Kabardewata
 Description: Tema media berita editorial untuk pembaca 18–45 tahun: tipografi tegas, beranda bergaya majalah digital, daftar Terpopuler, ringkasan di setiap kartu, waktu baca, dan ajakan mengikuti media sosial. Tetap sangat ringan: tanpa jQuery, tanpa font eksternal, CSS inline satu berkas, slot iklan dengan ruang yang dipesan, serta persetujuan data pribadi (UU PDP).
-Version: 3.2.0
+Version: 3.3.0
 Requires at least: 6.3
 Requires PHP: 7.4
 License: GPL-2.0-or-later
@@ -90,15 +90,10 @@ form.search input:focus { background: #fff; border-color: var(--ink); outline: 0
 .strip { background: #fff; border-bottom: 1px solid var(--line); }
 .strip .wrap { display: flex; gap: 22px; overflow-x: auto; scrollbar-width: none; }
 .strip .wrap::-webkit-scrollbar { display: none; }
-.strip a { flex: none; position: relative; display: inline-flex; align-items: center; height: 46px; font-size: 13px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--ink); transition: color .2s; }
-.strip a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--grad); transform: scaleX(0); transition: transform .25s var(--ease); }
-.strip a:hover { color: var(--brand2); }
-.strip a:hover::after, .strip a.on::after { transform: scaleX(1); }
-.strip a.on { color: var(--brand2); }
-.strip a.strip-loker { color: #0f8a5f; }
-.strip a.strip-loker::after { background: #0f8a5f; }
+.strip a { flex: none; display: inline-flex; align-items: center; height: 46px; font-size: 13px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--ink); transition: color .2s; }
+.strip a:hover, .strip a.on { color: var(--brand2); }
 .strip a.strip-viral { color: var(--accent); }
-.strip a.strip-viral::after { background: var(--hot); }
+.strip a.strip-viral:hover, .strip a.strip-viral.on { color: #c4103a; }
 .strip-home .ic { width: 18px; height: 18px; }
 
 .dot { width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: blink 1.4s ease-in-out infinite; }
@@ -331,6 +326,8 @@ a:hover h3, a:hover h2, .latest li a:hover { background-size: 100% 38%; }
 
 /* ---------- Arsip, pager, 404 ---------- */
 .arc-head { margin-bottom: 14px; }
+.arc-crumb { margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.arc-crumb h1 { display: inline; font: inherit; color: var(--ink); font-weight: 800; }
 .arc-head .sec-title { font-size: 30px; letter-spacing: -.035em; }
 .arc-head form.search { margin: 0 0 6px; }
 .arc-desc { font-size: 15px; color: var(--mute); margin: -6px 0 10px; max-width: 70ch; }

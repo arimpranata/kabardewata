@@ -15,6 +15,16 @@ get_header();
 				<?php get_search_form(); ?>
 			<?php elseif ( is_home() ) : ?>
 				<h1 class="sec-title"><?php esc_html_e( 'Berita Terbaru', 'kabardewata' ); ?></h1>
+			<?php elseif ( is_category() ) : ?>
+				<nav class="crumb arc-crumb" aria-label="Breadcrumb">
+					<a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Beranda', 'kabardewata' ); ?></a>
+					<?php
+					foreach ( array_reverse( get_ancestors( get_queried_object_id(), 'category' ) ) as $kd_anc ) {
+						echo ' › <a href="' . esc_url( get_category_link( $kd_anc ) ) . '">' . esc_html( get_cat_name( $kd_anc ) ) . '</a>';
+					}
+					?>
+					› <h1><?php single_cat_title(); ?></h1>
+				</nav>
 			<?php else : ?>
 				<h1 class="sec-title"><?php echo esc_html( wp_strip_all_tags( get_the_archive_title() ) ); ?></h1>
 				<?php the_archive_description( '<div class="arc-desc">', '</div>' ); ?>

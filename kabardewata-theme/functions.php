@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'KD_VERSION', '3.2.0' );
+define( 'KD_VERSION', '3.3.0' );
 define( 'KD_SOCIAL_INSTAGRAM', 'https://www.instagram.com/kabardewata.kol/' );
 define( 'KD_SOCIAL_FACEBOOK', 'https://www.facebook.com/kabardewata' );
 
