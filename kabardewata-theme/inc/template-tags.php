@@ -577,6 +577,7 @@ function kd_sidebar( $exclude = array() ) {
 		echo '</ol></section>';
 		wp_reset_postdata();
 	}
+	kd_banner_side();
 	if ( is_active_sidebar( 'sidebar-1' ) ) {
 		dynamic_sidebar( 'sidebar-1' );
 	}

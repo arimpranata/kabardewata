@@ -3,7 +3,7 @@ Theme Name: Kabardewata
 Theme URI: https://kabardewata.com/
 Author: Kabardewata
 Description: Tema media berita editorial untuk pembaca 18–45 tahun: tipografi tegas, beranda bergaya majalah digital, daftar Terpopuler, ringkasan di setiap kartu, waktu baca, dan ajakan mengikuti media sosial. Tetap sangat ringan: tanpa jQuery, tanpa font eksternal, CSS inline satu berkas, slot iklan dengan ruang yang dipesan, serta persetujuan data pribadi (UU PDP).
-Version: 3.3.0
+Version: 3.4.0
 Requires at least: 6.3
 Requires PHP: 7.4
 License: GPL-2.0-or-later
@@ -87,7 +87,11 @@ form.search input { flex: 1; min-width: 0; height: 46px; padding: 0 18px; border
 form.search input:focus { background: #fff; border-color: var(--ink); outline: 0; }
 
 /* ---------- Navigasi kanal ---------- */
-.strip { background: #fff; border-bottom: 1px solid var(--line); }
+.strip { position: relative; background: #fff; border-bottom: 1px solid var(--line); }
+.strip-hint { position: absolute; top: 0; bottom: 1px; z-index: 2; width: 40px; display: none; align-items: center; font-size: 26px; font-weight: 700; line-height: 1; color: var(--brand2); cursor: pointer; user-select: none; }
+.strip-hint-r { right: 0; justify-content: flex-end; padding-right: 8px; background: linear-gradient(90deg, rgba(255, 255, 255, 0), #fff 60%); animation: kd-nudge 1.6s ease-in-out 3; }
+.strip-hint-l { left: 0; justify-content: flex-start; padding-left: 8px; background: linear-gradient(270deg, rgba(255, 255, 255, 0), #fff 60%); }
+.strip.can-r .strip-hint-r, .strip.can-l .strip-hint-l { display: flex; }
 .strip .wrap { display: flex; gap: 22px; overflow-x: auto; scrollbar-width: none; }
 .strip .wrap::-webkit-scrollbar { display: none; }
 .strip a { flex: none; display: inline-flex; align-items: center; height: 46px; font-size: 13px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--ink); transition: color .2s; }
@@ -408,6 +412,7 @@ a:hover h3, a:hover h2, .latest li a:hover { background-size: 100% 38%; }
 @keyframes pop { from { opacity: 0; transform: translateY(24px) scale(.96); } }
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
 @keyframes grow { to { transform: scaleX(1); } }
+@keyframes kd-nudge { 50% { transform: translateX(4px); } }
 @keyframes marquee { to { transform: translateX(-50%); } }
 @keyframes float { to { transform: translate(40px, 30px) scale(1.15); } }
 @keyframes slide { to { background-position: 200% 0; } }
@@ -473,7 +478,8 @@ a:hover h3, a:hover h2, .latest li a:hover { background-size: 100% 38%; }
 
 /* Melayang kiri/kanan. Di layar sempit: dua kartu di atas footer. */
 .rails { display: grid; gap: 14px; max-width: 1120px; margin: 0 auto 64px; padding: 0 14px; }
-.rail { position: relative; }
+.rail { position: relative; display: flex; flex-direction: column; }
+.rail > .adv { flex: 1 0 auto; }
 .rail:has(.rail-x:checked) { display: none; }
 .rail-x { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .rail label { position: absolute; z-index: 2; top: 4px; right: -8px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: rgba(17, 18, 28, .78); color: #fff; font-size: 18px; line-height: 1; cursor: pointer; }
@@ -555,7 +561,7 @@ a:hover h3, a:hover h2, .latest li a:hover { background-size: 100% 38%; }
 	.rail { position: fixed; z-index: 15; top: 50%; width: 176px; transform: translateY(-50%); animation: drop .5s var(--ease); }
 	.rail-left { left: max(14px, calc(50vw - 620px - 204px)); }
 	.rail-right { right: max(14px, calc(50vw - 620px - 204px)); }
-	.adv-left, .adv-right { padding: 16px 13px 14px; gap: 9px; min-height: 480px; justify-content: center; }
+	.adv-left, .adv-right { padding: 16px 13px 14px; gap: 9px; height: min(560px, calc(100vh - 140px)); min-height: 480px; justify-content: center; overflow: hidden; }
 	.adv-left .adv-cta, .adv-right .adv-cta { align-self: stretch; justify-content: center; white-space: normal; text-align: center; }
 	.adv-left .adv-cta { justify-content: space-between; text-align: left; }
 	.uv-h { font-size: 17px; }
@@ -754,4 +760,29 @@ a:hover h3, a:hover h2, .latest li a:hover { background-size: 100% 38%; }
 @media (max-width: 959px) {
 	.ww-cuaca { order: -1; margin-left: 0; padding-left: 0; padding-right: 4px; }
 	.ww-cuaca small { display: none; }
+}
+
+/* ---------- Kartu Lightandpulse di kolom samping ---------- */
+.side-ad .ad-label { margin-bottom: 6px; }
+.lp { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 22px 20px 18px; border-radius: 18px; background: radial-gradient(120% 60% at 50% 0%, #2a1a12 0%, transparent 70%), #111014; color: #ededed; text-align: center; box-shadow: 0 14px 34px rgba(17, 16, 20, .28); }
+.lp-brand { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; font-size: 19px; color: #ff6a3d; letter-spacing: -.01em; }
+.lp-eye { margin-top: 4px; font: 700 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .14em; text-transform: uppercase; color: #ff6a3d; }
+.lp-h { font-size: 27px; line-height: 1.1; font-weight: 900; letter-spacing: -.03em; color: #fff; text-wrap: balance; }
+.lp-h em { display: block; font-family: "Instrument Serif", Georgia, "Times New Roman", serif; font-weight: 400; font-size: 1.12em; color: #ff6a3d; }
+.lp-p { font-size: 14px; line-height: 1.5; color: #a1a1aa; }
+.lp-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.lp-chips i { font-style: normal; font-size: 12px; padding: 5px 10px; border: 1px solid #2f2f36; border-radius: 99px; color: #d4d4d8; }
+.lp-cta, .lp-cta2 { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; padding: 0 14px; border-radius: 10px; font-weight: 800; font-size: 15px; transition: transform .2s var(--ease), filter .2s; }
+.lp-cta { background: #ff6a3d; color: #111014; }
+.lp-cta .ic { width: 20px; height: 20px; }
+.lp-cta2 { border: 1px solid #3a3a42; color: #fff; }
+.lp-cta:hover, .lp-cta2:hover { transform: translateY(-2px); filter: brightness(1.08); }
+.lp-cta2 i { font-style: normal; }
+.lp-note { font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: #71717a; }
+
+/* ---------- Logo mobile: lebih kecil, di tengah ---------- */
+@media (max-width: 959px) {
+	.hdr-in { justify-content: center; height: 52px; }
+	.logo { flex: none; text-align: center; }
+	.logo img { height: 25px; margin: 0 auto; }
 }

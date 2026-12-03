@@ -58,7 +58,7 @@
 		</details>
 	</div>
 </header>
-<nav class="strip" aria-label="<?php esc_attr_e( 'Kanal', 'kabardewata' ); ?>">
+<nav class="strip" id="kd-strip" aria-label="<?php esc_attr_e( 'Kanal', 'kabardewata' ); ?>">
 	<div class="wrap">
 		<a class="strip-home<?php echo is_front_page() ? ' on' : ''; ?>" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php esc_attr_e( 'Beranda', 'kabardewata' ); ?>"><?php echo kd_icon( 'home' ); // phpcs:ignore ?></a>
 		<?php
@@ -83,5 +83,7 @@
 		}
 		?>
 	</div>
+	<span class="strip-hint strip-hint-l" aria-hidden="true">‹</span><span class="strip-hint strip-hint-r" aria-hidden="true">›</span>
 </nav>
+<script>(function(){var n=document.getElementById('kd-strip');if(!n)return;var w=n.querySelector('.wrap');function u(){var m=w.scrollWidth-w.clientWidth;n.classList.toggle('can-l',w.scrollLeft>4);n.classList.toggle('can-r',w.scrollLeft<m-4)}w.addEventListener('scroll',u,{passive:true});addEventListener('resize',u);u();n.querySelectorAll('.strip-hint').forEach(function(b){b.addEventListener('click',function(){w.scrollBy({left:(b.classList.contains('strip-hint-l')?-1:1)*w.clientWidth*.6,behavior:'smooth'})})});var k='kd-strip-nudge',s;try{s=sessionStorage.getItem(k)}catch(e){}if(!s&&w.scrollWidth>w.clientWidth+40&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){setTimeout(function(){w.scrollBy({left:60,behavior:'smooth'});setTimeout(function(){w.scrollBy({left:-60,behavior:'smooth'})},550)},900);try{sessionStorage.setItem(k,'1')}catch(e){}}})();</script>
 <main id="main" class="wrap">

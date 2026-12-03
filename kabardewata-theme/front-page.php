@@ -63,7 +63,7 @@ endif;
 		<section>
 			<h2 class="sec-title">
 				<?php
-				esc_html_e( 'Berita Bali Terbaru', 'kabardewata' );
+				esc_html_e( 'Artikel Terbit Terbaru', 'kabardewata' );
 				if ( $kd_paged > 1 ) {
 					/* translators: %d: nomor halaman */
 					echo ' <small>' . esc_html( sprintf( __( 'Halaman %d', 'kabardewata' ), $kd_paged ) ) . '</small>';

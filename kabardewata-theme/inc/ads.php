@@ -2,8 +2,9 @@
 /**
  * Iklan banner langsung (tanpa jaringan iklan pihak ketiga).
  *
- * Dua posisi: banner melayang kiri dan banner melayang kanan. Banner di
- * atas menu (Lightandpulse) dihapus di v3.1.0 dan diganti bilah Wewaran. Visualnya dibuat dengan HTML/CSS di dalam tema — tidak
+ * Tiga posisi: banner melayang kiri, banner melayang kanan, dan kartu di
+ * kolom samping (Lightandpulse, membuka WhatsApp). Banner di atas menu
+ * dihapus di v3.1.0 dan diganti bilah Wewaran. Visualnya dibuat dengan HTML/CSS di dalam tema — tidak
  * ada gambar, skrip, atau pelacak yang dimuat — dan bisa diganti dengan
  * gambar sendiri lewat Sesuaikan.
  *
@@ -19,6 +20,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 function kd_banners() {
 	return array(
+		'side'  => array(
+			'label' => __( 'Kartu di kolom samping', 'kabardewata' ),
+			'name'  => 'Lightandpulse',
+			'url'   => kd_lp_wa( 'Halo Lightandpulse, saya lihat iklan di Kabardewata. Saya ingin konsultasi soal website/branding untuk usaha saya.' ),
+		),
 		'left'  => array(
 			'label' => __( 'Banner melayang kiri', 'kabardewata' ),
 			'name'  => 'uvasara.com',
@@ -203,4 +209,44 @@ function kd_strip_adsense_hint( $urls ) {
 		}
 	}
 	return $urls;
+}
+
+/**
+ * Tautan WhatsApp Lightandpulse dengan pesan pembuka.
+ *
+ * @param string $text Pesan.
+ */
+function kd_lp_wa( $text ) {
+	return 'https://wa.me/6287769642500?text=' . rawurlencode( $text );
+}
+
+/**
+ * Kartu Lightandpulse di kolom samping: dua tombol yang membuka WhatsApp.
+ */
+function kd_banner_side() {
+	if ( ! kd_banner_on( 'side' ) ) {
+		return;
+	}
+	if ( get_theme_mod( 'kd_banner_side_img', '' ) ) {
+		echo '<section class="widget side-ad"><span class="ad-label">' . esc_html__( 'Iklan', 'kabardewata' ) . '</span>' . kd_banner_link( 'side' ) . '</section>'; // phpcs:ignore WordPress.Security.EscapeOutput
+		return;
+	}
+	$main  = get_theme_mod( 'kd_banner_side_url', '' );
+	$main  = $main ? $main : kd_banners()['side']['url'];
+	$check = kd_lp_wa( 'Halo Lightandpulse, saya mau cek website usaha saya secara gratis. Alamat websitenya: ' );
+	?>
+<section class="widget side-ad">
+	<span class="ad-label"><?php esc_html_e( 'Iklan', 'kabardewata' ); ?></span>
+	<div class="lp">
+		<span class="lp-brand"><svg viewBox="0 0 24 26" width="22" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 22 21.2c.8 1.6-.5 2.6-2 2.3-2.4-.5-3.6-2.6-5.1-4.7-1.5-2-4.3-2-5.8 0C7.6 20.9 6.4 23 4 23.5c-1.5.3-2.8-.7-2-2.3Z"/></svg>lightandpulse</span>
+		<span class="lp-eye">Agensi digital dari Bali · sejak 2012</span>
+		<b class="lp-h">Bikin usahamu <em>makin dilirik.</em></b>
+		<p class="lp-p">Website, desain, dan iklan digital yang bikin bisnis di Bali tampil meyakinkan dan banjir booking langsung, tanpa bergantung OTA.</p>
+		<span class="lp-chips"><i>Website WordPress</i><i>Identitas brand</i><i>Iklan Google &amp; Meta</i><i>WhatsApp Bisnis</i></span>
+		<a class="lp-cta" href="<?php echo esc_url( $main ); ?>" target="_blank" rel="sponsored noopener"><?php echo kd_icon( 'whatsapp' ); // phpcs:ignore WordPress.Security.EscapeOutput ?> Konsultasi gratis via WhatsApp</a>
+		<a class="lp-cta2" href="<?php echo esc_url( $check ); ?>" target="_blank" rel="sponsored noopener">Cek website kamu gratis <i>→</i></a>
+		<span class="lp-note">Balas cepat · 0877-6964-2500</span>
+	</div>
+</section>
+	<?php
 }
