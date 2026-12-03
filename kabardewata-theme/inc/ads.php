@@ -238,7 +238,7 @@ function kd_banner_side() {
 <section class="widget side-ad">
 	<span class="ad-label"><?php esc_html_e( 'Iklan', 'kabardewata' ); ?></span>
 	<div class="lp">
-		<span class="lp-brand"><svg viewBox="0 0 24 26" width="22" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 22 21.2c.8 1.6-.5 2.6-2 2.3-2.4-.5-3.6-2.6-5.1-4.7-1.5-2-4.3-2-5.8 0C7.6 20.9 6.4 23 4 23.5c-1.5.3-2.8-.7-2-2.3Z"/></svg>lightandpulse</span>
+		<span class="lp-brand"><svg viewBox="0 0 100 100" width="26" height="26" aria-hidden="true"><path d="M39.5 26.5C44 14 56 14 60.5 26.5L80.5 67.5C85 77 79 83 71.5 83C66 83 62 81 58.5 78C53.5 74 46.5 74 41.5 78C38 81 34 83 28.5 83C21 83 15 77 19.5 67.5Z" fill="none" stroke="#f36f32" stroke-width="10.5" stroke-linejoin="round"/></svg>lightandpulse</span>
 		<span class="lp-eye">Agensi digital dari Bali · sejak 2012</span>
 		<b class="lp-h">Bikin usahamu <em>makin dilirik.</em></b>
 		<p class="lp-p">Website, desain, dan iklan digital yang bikin bisnis di Bali tampil meyakinkan dan banjir booking langsung, tanpa bergantung OTA.</p>

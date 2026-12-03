@@ -765,7 +765,7 @@ a:hover h3, a:hover h2, .latest li a:hover { background-size: 100% 38%; }
 /* ---------- Kartu Lightandpulse di kolom samping ---------- */
 .side-ad .ad-label { margin-bottom: 6px; }
 .lp { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 22px 20px 18px; border-radius: 18px; background: radial-gradient(120% 60% at 50% 0%, #2a1a12 0%, transparent 70%), #111014; color: #ededed; text-align: center; box-shadow: 0 14px 34px rgba(17, 16, 20, .28); }
-.lp-brand { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; font-size: 19px; color: #ff6a3d; letter-spacing: -.01em; }
+.lp-brand { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; font-size: 19px; color: #f36f32; letter-spacing: -.01em; }
 .lp-eye { margin-top: 4px; font: 700 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .14em; text-transform: uppercase; color: #ff6a3d; }
 .lp-h { font-size: 27px; line-height: 1.1; font-weight: 900; letter-spacing: -.03em; color: #fff; text-wrap: balance; }
 .lp-h em { display: block; font-family: "Instrument Serif", Georgia, "Times New Roman", serif; font-weight: 400; font-size: 1.12em; color: #ff6a3d; }
